@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 미드나잇 네이비 × 샴페인 골드 말풍선 -->
+    <path
+        android:fillColor="#D9B978"
+        android:pathData="M32,32 h44 a10,10 0 0 1 10,10 v18 a10,10 0 0 1 -10,10 h-20 l-13,11 v-11 h-11 a10,10 0 0 1 -10,-10 v-18 a10,10 0 0 1 10,-10 z" />
+    <path
+        android:strokeColor="#070D1A"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M40,45 h28 M40,54 h18" />
+    <path
+        android:fillColor="#F4DFA8"
+        android:pathData="M76,66 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+</vector>

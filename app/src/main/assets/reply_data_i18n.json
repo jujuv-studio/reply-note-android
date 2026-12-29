@@ -1,0 +1,678 @@
+{
+  "meta": {
+    "appName": "jujuv-reply-note",
+    "version": 2,
+    "langs": [
+      "en",
+      "ja",
+      "zh-TW",
+      "vi",
+      "es"
+    ],
+    "fallbackLang": "en",
+    "tones": [
+      "short",
+      "soft",
+      "witty"
+    ],
+    "categories": [
+      {
+        "id": "unread_recovery",
+        "labels": {
+          "en": "Recovering a left-on-read chat",
+          "ja": "既読スルー後の立て直し",
+          "zh-TW": "已讀不回後重新開口",
+          "vi": "Nối lại sau khi bị bỏ đã xem",
+          "es": "Retomar un chat visto sin respuesta"
+        }
+      },
+      {
+        "id": "soft_decline",
+        "labels": {
+          "en": "Gentle decline",
+          "ja": "やわらかい断り方",
+          "zh-TW": "溫柔婉拒",
+          "vi": "Từ chối khéo léo",
+          "es": "Rechazo amable"
+        }
+      },
+      {
+        "id": "work_thanks",
+        "labels": {
+          "en": "Work & polite thanks",
+          "ja": "仕事・礼儀の感謝",
+          "zh-TW": "職場・禮貌感謝",
+          "vi": "Cảm ơn nơi công sở",
+          "es": "Agradecimiento formal o de trabajo"
+        }
+      },
+      {
+        "id": "friend_checkin",
+        "labels": {
+          "en": "Light check-in with a friend",
+          "ja": "友人への軽い安否連絡",
+          "zh-TW": "朋友間的輕鬆問候",
+          "vi": "Hỏi thăm bạn bè nhẹ nhàng",
+          "es": "Saludo ligero a un amigo"
+        }
+      },
+      {
+        "id": "some_flirt",
+        "labels": {
+          "en": "Crush & showing interest",
+          "ja": "気になる相手へのアプローチ",
+          "zh-TW": "曖昧對象・表達好感",
+          "vi": "Thả thính, thể hiện thiện cảm",
+          "es": "Alguien que te gusta"
+        }
+      }
+    ],
+    "counts": {
+      "perLang": 15,
+      "perCategory": 3,
+      "total": 75
+    }
+  },
+  "items": [
+    {
+      "id": "en_unread_recovery_short",
+      "lang": "en",
+      "category": "unread_recovery",
+      "tone": "short",
+      "text": "No rush — just checking in. Hope you're doing okay.",
+      "tip": "Send once and leave it there; don't ask why they didn't reply."
+    },
+    {
+      "id": "en_unread_recovery_soft",
+      "lang": "en",
+      "category": "unread_recovery",
+      "tone": "soft",
+      "text": "I know things get busy. No pressure to reply — whenever you have a minute is fine.",
+      "tip": "Low-pressure wording lowers the guilt and makes a reply easier."
+    },
+    {
+      "id": "en_unread_recovery_witty",
+      "lang": "en",
+      "category": "unread_recovery",
+      "tone": "witty",
+      "text": "I'm assuming you got swallowed by a very demanding week. Sending a rescue line when you're free.",
+      "tip": "Keep the joke light and skip the guilt trip."
+    },
+    {
+      "id": "en_soft_decline_short",
+      "lang": "en",
+      "category": "soft_decline",
+      "tone": "short",
+      "text": "Thanks for thinking of me, but I'll have to pass this time.",
+      "tip": "A clear no without a long story is kinder than a vague maybe."
+    },
+    {
+      "id": "en_soft_decline_soft",
+      "lang": "en",
+      "category": "soft_decline",
+      "tone": "soft",
+      "text": "That sounds lovely, but I won't be able to make it. I really appreciate the invite though.",
+      "tip": "Thank the person first, then decline — it keeps the door open."
+    },
+    {
+      "id": "en_soft_decline_witty",
+      "lang": "en",
+      "category": "soft_decline",
+      "tone": "witty",
+      "text": "I'm going to sit this one out, but I'm cheering from the couch.",
+      "tip": "A touch of humor softens the no without making it unclear."
+    },
+    {
+      "id": "en_work_thanks_short",
+      "lang": "en",
+      "category": "work_thanks",
+      "tone": "short",
+      "text": "Thank you for your help — I really appreciate it.",
+      "tip": "Name the specific help if you can; it reads as sincere, not automatic."
+    },
+    {
+      "id": "en_work_thanks_soft",
+      "lang": "en",
+      "category": "work_thanks",
+      "tone": "soft",
+      "text": "Thanks so much for taking the time to help me with this. It made a real difference.",
+      "tip": "Best sent soon after the help, within the same day or the next morning."
+    },
+    {
+      "id": "en_work_thanks_witty",
+      "lang": "en",
+      "category": "work_thanks",
+      "tone": "witty",
+      "text": "You just saved me from a very long night — thank you, truly.",
+      "tip": "Works well with close colleagues; keep it brief and warm."
+    },
+    {
+      "id": "en_friend_checkin_short",
+      "lang": "en",
+      "category": "friend_checkin",
+      "tone": "short",
+      "text": "Hey, how've you been? It's been a while.",
+      "tip": "A simple open question gets a reply more easily than a long update."
+    },
+    {
+      "id": "en_friend_checkin_soft",
+      "lang": "en",
+      "category": "friend_checkin",
+      "tone": "soft",
+      "text": "I was thinking of you today — hope things are going well. Hit me up when you're free.",
+      "tip": "Mentioning that you thought of them makes it feel personal, not routine."
+    },
+    {
+      "id": "en_friend_checkin_witty",
+      "lang": "en",
+      "category": "friend_checkin",
+      "tone": "witty",
+      "text": "Random question: are you still alive and caffeinated?",
+      "tip": "Playful check-ins work best with friends you joke around with."
+    },
+    {
+      "id": "en_some_flirt_short",
+      "lang": "en",
+      "category": "some_flirt",
+      "tone": "short",
+      "text": "I enjoyed talking with you — we should do it again sometime.",
+      "tip": "Ending with a light suggestion makes it easy to say yes."
+    },
+    {
+      "id": "en_some_flirt_soft",
+      "lang": "en",
+      "category": "some_flirt",
+      "tone": "soft",
+      "text": "I've been smiling thinking about our last chat. Let me know when you're free again.",
+      "tip": "Showing interest without pressure keeps the mood warm and easy."
+    },
+    {
+      "id": "en_some_flirt_witty",
+      "lang": "en",
+      "category": "some_flirt",
+      "tone": "witty",
+      "text": "I have a very important question: coffee this weekend?",
+      "tip": "Tiny, specific plan beats a vague 'let's hang out someday'."
+    },
+    {
+      "id": "ja_unread_recovery_short",
+      "lang": "ja",
+      "category": "unread_recovery",
+      "tone": "short",
+      "text": "お忙しいところ失礼します。時間があるときで大丈夫ですので、お返事はお気になさらないでください。",
+      "tip": "1通だけ送って待つ。返信がない理由は聞かない。"
+    },
+    {
+      "id": "ja_unread_recovery_soft",
+      "lang": "ja",
+      "category": "unread_recovery",
+      "tone": "soft",
+      "text": "最近お忙しそうですね。お返事は本当にいつでも大丈夫です。お時間のあるときにふと思い出してもらえたら嬉しいです。",
+      "tip": "相手の負担を減らす言い方にすると、返信しやすくなります。"
+    },
+    {
+      "id": "ja_unread_recovery_witty",
+      "lang": "ja",
+      "category": "unread_recovery",
+      "tone": "witty",
+      "text": "今週の忙しさに飲み込まれているのではと心配になりました。時間ができたら、ひょっこり連絡ください。",
+      "tip": "軽い冗談で空気をやわらげ、責める言い方は避けます。"
+    },
+    {
+      "id": "ja_soft_decline_short",
+      "lang": "ja",
+      "category": "soft_decline",
+      "tone": "short",
+      "text": "せっかく声をかけていただいたのですが、今回は見送らせてください。",
+      "tip": "曖昧にせず、短くてもはっきり断るほうが相手に伝わります。"
+    },
+    {
+      "id": "ja_soft_decline_soft",
+      "lang": "ja",
+      "category": "soft_decline",
+      "tone": "soft",
+      "text": "お声がけいただきありがとうございます。とても嬉しかったのですが、今回は参加できそうになく、本当にごめんなさい。",
+      "tip": "お礼を先に伝えてから断ると、関係がやわらかく続きます。"
+    },
+    {
+      "id": "ja_soft_decline_witty",
+      "lang": "ja",
+      "category": "soft_decline",
+      "tone": "witty",
+      "text": "今回はソファから全力で応援しています。また次回ぜひ声をかけてくださいね。",
+      "tip": "少しユーモアを混ぜると、気まずさを残さず断れます。"
+    },
+    {
+      "id": "ja_work_thanks_short",
+      "lang": "ja",
+      "category": "work_thanks",
+      "tone": "short",
+      "text": "ご協力いただきありがとうございました。とても助かりました。",
+      "tip": "何を助けてもらったかを一言添えると、より誠実に伝わります。"
+    },
+    {
+      "id": "ja_work_thanks_soft",
+      "lang": "ja",
+      "category": "work_thanks",
+      "tone": "soft",
+      "text": "お忙しい中、時間を割いて対応してくださり本当にありがとうございました。心から感謝しています。",
+      "tip": "お礼はその日のうちか翌朝までに送ると伝わりやすいです。"
+    },
+    {
+      "id": "ja_work_thanks_witty",
+      "lang": "ja",
+      "category": "work_thanks",
+      "tone": "witty",
+      "text": "おかげで長い残業の夜を回避できました。本当にありがとうございます！",
+      "tip": "気心の知れた同僚に。短く明るくが効果的です。"
+    },
+    {
+      "id": "ja_friend_checkin_short",
+      "lang": "ja",
+      "category": "friend_checkin",
+      "tone": "short",
+      "text": "元気？久しぶり！最近どうしてる？",
+      "tip": "長い近況報告より、シンプルな質問のほうが返事をもらいやすいです。"
+    },
+    {
+      "id": "ja_friend_checkin_soft",
+      "lang": "ja",
+      "category": "friend_checkin",
+      "tone": "soft",
+      "text": "今日ふと思い出して連絡しました。元気でいるといいな。時間があるときに話そうね。",
+      "tip": "「思い出した」の一言で、定型文ではない特別な連絡に感じられます。"
+    },
+    {
+      "id": "ja_friend_checkin_witty",
+      "lang": "ja",
+      "category": "friend_checkin",
+      "tone": "witty",
+      "text": "生存確認でーす。ちゃんと元気に生きてますか？",
+      "tip": "普段から冗談を言える友達に。軽いノリが一番です。"
+    },
+    {
+      "id": "ja_some_flirt_short",
+      "lang": "ja",
+      "category": "some_flirt",
+      "tone": "short",
+      "text": "話していて楽しかったです。また今度ごはんでも行きましょう。",
+      "tip": "最後に軽く誘いを入れると、相手も返事しやすくなります。"
+    },
+    {
+      "id": "ja_some_flirt_soft",
+      "lang": "ja",
+      "category": "some_flirt",
+      "tone": "soft",
+      "text": "この前お話ししたときのこと、思い出すと今もにこにこしてしまいます。またお時間が合うときに、誘ってもらえたら嬉しいです。",
+      "tip": "気持ちを伝えつつプレッシャーをかけないのがコツです。"
+    },
+    {
+      "id": "ja_some_flirt_witty",
+      "lang": "ja",
+      "category": "some_flirt",
+      "tone": "witty",
+      "text": "大事な確認なんですが、今週末にコーヒーご一緒しませんか？",
+      "tip": "「今度」より、具体的で小さな誘いのほうが実現しやすいです。"
+    },
+    {
+      "id": "zh-TW_unread_recovery_short",
+      "lang": "zh-TW",
+      "category": "unread_recovery",
+      "tone": "short",
+      "text": "知道你最近應該很忙，有空再回就好，不用有壓力。",
+      "tip": "只傳一次就等對方回，不要追問為什麼沒回。"
+    },
+    {
+      "id": "zh-TW_unread_recovery_soft",
+      "lang": "zh-TW",
+      "category": "unread_recovery",
+      "tone": "soft",
+      "text": "最近還好嗎？想說你可能忙到沒時間看訊息，沒關係，等你有空再說就好。",
+      "tip": "把話說得輕鬆一點，對方比較沒有回覆的壓力。"
+    },
+    {
+      "id": "zh-TW_unread_recovery_witty",
+      "lang": "zh-TW",
+      "category": "unread_recovery",
+      "tone": "witty",
+      "text": "我猜你被這週的事情淹沒了。等你浮出水面，再來找我報到一下。",
+      "tip": "用一點幽默化解尷尬，但不要帶責備的語氣。"
+    },
+    {
+      "id": "zh-TW_soft_decline_short",
+      "lang": "zh-TW",
+      "category": "soft_decline",
+      "tone": "short",
+      "text": "謝謝你想到我，不過這次我可能沒辦法參加。",
+      "tip": "簡短明確地拒絕，比模糊的「再看看」更不傷感情。"
+    },
+    {
+      "id": "zh-TW_soft_decline_soft",
+      "lang": "zh-TW",
+      "category": "soft_decline",
+      "tone": "soft",
+      "text": "真的很謝謝你的邀請！不過這次時間上沒辦法配合，真的很不好意思，下次有機會再約喔。",
+      "tip": "先謝謝對方的邀請，再說明拒絕，關係會更圓融。"
+    },
+    {
+      "id": "zh-TW_soft_decline_witty",
+      "lang": "zh-TW",
+      "category": "soft_decline",
+      "tone": "witty",
+      "text": "這次我只能在沙發上幫你們加油了，下次記得再揪我喔！",
+      "tip": "加一點輕鬆的幽默，能讓拒絕不那麼尷尬。"
+    },
+    {
+      "id": "zh-TW_work_thanks_short",
+      "lang": "zh-TW",
+      "category": "work_thanks",
+      "tone": "short",
+      "text": "謝謝你的幫忙，真的幫了我很大的忙。",
+      "tip": "如果能具體說出對方幫了什麼，會顯得更真誠。"
+    },
+    {
+      "id": "zh-TW_work_thanks_soft",
+      "lang": "zh-TW",
+      "category": "work_thanks",
+      "tone": "soft",
+      "text": "謝謝你特地花時間協助我，真的非常感謝，也辛苦了。",
+      "tip": "當天或隔天一早傳感謝訊息，效果最好。"
+    },
+    {
+      "id": "zh-TW_work_thanks_witty",
+      "lang": "zh-TW",
+      "category": "work_thanks",
+      "tone": "witty",
+      "text": "有你救援，我今晚不用熬夜了，真的太感謝了！",
+      "tip": "適合比較熟的同事，短而溫暖就好。"
+    },
+    {
+      "id": "zh-TW_friend_checkin_short",
+      "lang": "zh-TW",
+      "category": "friend_checkin",
+      "tone": "short",
+      "text": "嗨～好久不見，最近還好嗎？",
+      "tip": "簡單的開放式問候，比落落長的近況更容易得到回覆。"
+    },
+    {
+      "id": "zh-TW_friend_checkin_soft",
+      "lang": "zh-TW",
+      "category": "friend_checkin",
+      "tone": "soft",
+      "text": "今天突然想到你，希望你一切都好。有空的時候再聊聊吧！",
+      "tip": "加上「突然想到你」，會讓對方感覺不是制式問候。"
+    },
+    {
+      "id": "zh-TW_friend_checkin_witty",
+      "lang": "zh-TW",
+      "category": "friend_checkin",
+      "tone": "witty",
+      "text": "生存確認一下：你還活著嗎？有沒有好好吃飯？",
+      "tip": "適合平常就會互開玩笑的朋友，語氣輕鬆就好。"
+    },
+    {
+      "id": "zh-TW_some_flirt_short",
+      "lang": "zh-TW",
+      "category": "some_flirt",
+      "tone": "short",
+      "text": "跟你聊天很開心，下次有機會再一起吃飯吧。",
+      "tip": "結尾順便丟個小邀請，會讓對方更容易接球。"
+    },
+    {
+      "id": "zh-TW_some_flirt_soft",
+      "lang": "zh-TW",
+      "category": "some_flirt",
+      "tone": "soft",
+      "text": "上次聊完之後，想到你心情都會變好。你什麼時候有空，再一起吃個飯好嗎？",
+      "tip": "表達好感但不要給壓力，留一點空間給對方。"
+    },
+    {
+      "id": "zh-TW_some_flirt_witty",
+      "lang": "zh-TW",
+      "category": "some_flirt",
+      "tone": "witty",
+      "text": "有個很重要的問題想問你：這週末要不要一起喝杯咖啡？",
+      "tip": "比起「改天」，具體的小邀約更容易成行。"
+    },
+    {
+      "id": "vi_unread_recovery_short",
+      "lang": "vi",
+      "category": "unread_recovery",
+      "tone": "short",
+      "text": "Không sao đâu, khi nào bạn rảnh thì trả lời cũng được. Mình chỉ muốn hỏi thăm chút thôi.",
+      "tip": "Chỉ nhắn một lần rồi chờ; đừng hỏi vì sao họ chưa trả lời."
+    },
+    {
+      "id": "vi_unread_recovery_soft",
+      "lang": "vi",
+      "category": "unread_recovery",
+      "tone": "soft",
+      "text": "Dạo này bạn có vẻ bận nhiều nhỉ? Không vội đâu, lúc nào có thời gian thì nhắn lại cho mình nhé.",
+      "tip": "Diễn đạt nhẹ nhàng giúp người nhận bớt áp lực phải trả lời."
+    },
+    {
+      "id": "vi_unread_recovery_witty",
+      "lang": "vi",
+      "category": "unread_recovery",
+      "tone": "witty",
+      "text": "Chắc tuần này bạn đang bị công việc nhấn chìm rồi. Khi nào nổi lên thì nhớ nhắn mình một câu nhé!",
+      "tip": "Dùng chút hài hước để phá băng, nhưng tránh giọng trách móc."
+    },
+    {
+      "id": "vi_soft_decline_short",
+      "lang": "vi",
+      "category": "soft_decline",
+      "tone": "short",
+      "text": "Cảm ơn bạn đã nghĩ đến mình, nhưng lần này mình xin phép từ chối nhé.",
+      "tip": "Từ chối ngắn gọn, rõ ràng dễ chịu hơn là nói 'để xem sao'."
+    },
+    {
+      "id": "vi_soft_decline_soft",
+      "lang": "vi",
+      "category": "soft_decline",
+      "tone": "soft",
+      "text": "Cảm ơn bạn rất nhiều vì đã mời mình. Tiếc là lần này mình không sắp xếp được, thật sự xin lỗi bạn nhé.",
+      "tip": "Cảm ơn trước rồi mới từ chối sẽ giữ được thiện cảm."
+    },
+    {
+      "id": "vi_soft_decline_witty",
+      "lang": "vi",
+      "category": "soft_decline",
+      "tone": "witty",
+      "text": "Lần này mình ngồi nhà cổ vũ cho mọi người thôi. Lần sau nhớ rủ mình nữa nha!",
+      "tip": "Thêm chút hài hước để lời từ chối bớt ngại ngùng."
+    },
+    {
+      "id": "vi_work_thanks_short",
+      "lang": "vi",
+      "category": "work_thanks",
+      "tone": "short",
+      "text": "Cảm ơn bạn đã giúp đỡ, mình thật sự biết ơn.",
+      "tip": "Nói rõ việc họ đã giúp gì sẽ nghe chân thành hơn."
+    },
+    {
+      "id": "vi_work_thanks_soft",
+      "lang": "vi",
+      "category": "work_thanks",
+      "tone": "soft",
+      "text": "Cảm ơn bạn đã dành thời gian hỗ trợ mình trong lúc bận rộn như vậy. Mình trân trọng điều đó lắm.",
+      "tip": "Nên gửi lời cảm ơn ngay trong ngày hoặc sáng hôm sau."
+    },
+    {
+      "id": "vi_work_thanks_witty",
+      "lang": "vi",
+      "category": "work_thanks",
+      "tone": "witty",
+      "text": "May mà có bạn kịp thời giải cứu, không thì tối nay mình thức trắng mất. Cảm ơn nhiều lắm!",
+      "tip": "Phù hợp với đồng nghiệp thân thiết; ngắn gọn và ấm áp là đủ."
+    },
+    {
+      "id": "vi_friend_checkin_short",
+      "lang": "vi",
+      "category": "friend_checkin",
+      "tone": "short",
+      "text": "Lâu rồi không gặp, dạo này bạn thế nào?",
+      "tip": "Một câu hỏi mở đơn giản thường dễ được trả lời hơn một đoạn cập nhật dài."
+    },
+    {
+      "id": "vi_friend_checkin_soft",
+      "lang": "vi",
+      "category": "friend_checkin",
+      "tone": "soft",
+      "text": "Hôm nay tự nhiên mình nhớ đến bạn, hy vọng mọi chuyện của bạn vẫn ổn. Khi nào rảnh thì nói chuyện nhé!",
+      "tip": "Nhắc rằng bạn vừa nghĩ tới họ làm tin nhắn có vẻ riêng tư hơn."
+    },
+    {
+      "id": "vi_friend_checkin_witty",
+      "lang": "vi",
+      "category": "friend_checkin",
+      "tone": "witty",
+      "text": "Kiểm tra sự sống nè: dạo này bạn còn ổn không đấy?",
+      "tip": "Hợp với những người bạn hay đùa giỡn; giữ giọng nhẹ nhàng, vui vẻ."
+    },
+    {
+      "id": "vi_some_flirt_short",
+      "lang": "vi",
+      "category": "some_flirt",
+      "tone": "short",
+      "text": "Nói chuyện với bạn vui thật. Khi nào có dịp mình đi ăn tiếp nhé.",
+      "tip": "Kết thúc bằng một lời rủ nhẹ nhàng giúp đối phương dễ đồng ý hơn."
+    },
+    {
+      "id": "vi_some_flirt_soft",
+      "lang": "vi",
+      "category": "some_flirt",
+      "tone": "soft",
+      "text": "Lần trước nói chuyện xong mình cứ thấy vui hoài. Khi nào bạn rảnh thì mình đi cà phê nhé?",
+      "tip": "Thể hiện sự quan tâm mà không tạo áp lực sẽ giữ không khí ấm áp."
+    },
+    {
+      "id": "vi_some_flirt_witty",
+      "lang": "vi",
+      "category": "some_flirt",
+      "tone": "witty",
+      "text": "Mình có một câu hỏi rất quan trọng: cuối tuần này bạn có rảnh đi uống nước không?",
+      "tip": "Một lời hẹn cụ thể, nhỏ gọn dễ thành hơn câu 'để hôm nào'."
+    },
+    {
+      "id": "es_unread_recovery_short",
+      "lang": "es",
+      "category": "unread_recovery",
+      "tone": "short",
+      "text": "Sin prisa, solo quería saludar. Cuando puedas, me respondes.",
+      "tip": "Envía un solo mensaje y espera; no preguntes por qué no respondió."
+    },
+    {
+      "id": "es_unread_recovery_soft",
+      "lang": "es",
+      "category": "unread_recovery",
+      "tone": "soft",
+      "text": "Sé que andas con mucho lío. No te preocupes por responder, cuando tengas un momento está bien.",
+      "tip": "Un tono sin presión hace que la otra persona se sienta más cómoda."
+    },
+    {
+      "id": "es_unread_recovery_witty",
+      "lang": "es",
+      "category": "unread_recovery",
+      "tone": "witty",
+      "text": "Supongo que esta semana te ha absorbido por completo. Cuando salgas, avísame.",
+      "tip": "Un poco de humor quita tensión, pero evita el tono de reproche."
+    },
+    {
+      "id": "es_soft_decline_short",
+      "lang": "es",
+      "category": "soft_decline",
+      "tone": "short",
+      "text": "Gracias por pensar en mí, pero esta vez no voy a poder.",
+      "tip": "Un 'no' claro y breve es más amable que un 'quizás' vago."
+    },
+    {
+      "id": "es_soft_decline_soft",
+      "lang": "es",
+      "category": "soft_decline",
+      "tone": "soft",
+      "text": "Me encantó que me invitaras, de verdad. Esta vez no voy a poder, pero te agradezco mucho el detalle.",
+      "tip": "Agradece primero y luego rechaza: la relación queda intacta."
+    },
+    {
+      "id": "es_soft_decline_witty",
+      "lang": "es",
+      "category": "soft_decline",
+      "tone": "witty",
+      "text": "Esta vez me quedo animando desde el sofá. ¡Para la próxima apúntame!",
+      "tip": "Un toque de humor suaviza el rechazo sin dejar dudas."
+    },
+    {
+      "id": "es_work_thanks_short",
+      "lang": "es",
+      "category": "work_thanks",
+      "tone": "short",
+      "text": "Gracias por tu ayuda, de verdad te lo agradezco.",
+      "tip": "Si mencionas en qué te ayudó, suena más sincero."
+    },
+    {
+      "id": "es_work_thanks_soft",
+      "lang": "es",
+      "category": "work_thanks",
+      "tone": "soft",
+      "text": "Muchas gracias por tomarte el tiempo de ayudarme con esto. Me ha venido genial.",
+      "tip": "Mejor enviarlo el mismo día o a la mañana siguiente."
+    },
+    {
+      "id": "es_work_thanks_witty",
+      "lang": "es",
+      "category": "work_thanks",
+      "tone": "witty",
+      "text": "Me acabas de salvar de una noche muy larga. ¡Mil gracias de verdad!",
+      "tip": "Va bien con compañeros cercanos; breve y cálido."
+    },
+    {
+      "id": "es_friend_checkin_short",
+      "lang": "es",
+      "category": "friend_checkin",
+      "tone": "short",
+      "text": "¡Hola! ¿Cómo has estado? Hace tiempo que no sé de ti.",
+      "tip": "Una pregunta abierta y sencilla suele recibir respuesta más fácil."
+    },
+    {
+      "id": "es_friend_checkin_soft",
+      "lang": "es",
+      "category": "friend_checkin",
+      "tone": "soft",
+      "text": "Hoy me acordé de ti y quería saber cómo estás. Cuando quieras, hablamos.",
+      "tip": "Decir que te acordaste de la persona lo hace sentir cercano, no rutinario."
+    },
+    {
+      "id": "es_friend_checkin_witty",
+      "lang": "es",
+      "category": "friend_checkin",
+      "tone": "witty",
+      "text": "Pregunta importante: ¿sigues entero y con café en la sangre?",
+      "tip": "Funciona mejor con amigos con los que sueles bromear."
+    },
+    {
+      "id": "es_some_flirt_short",
+      "lang": "es",
+      "category": "some_flirt",
+      "tone": "short",
+      "text": "Me gustó mucho hablar contigo. A ver si repetimos pronto.",
+      "tip": "Cerrar con una propuesta ligera facilita que diga que sí."
+    },
+    {
+      "id": "es_some_flirt_soft",
+      "lang": "es",
+      "category": "some_flirt",
+      "tone": "soft",
+      "text": "Me he quedado con ganas de más charla. ¿Cuándo tienes un hueco para un café?",
+      "tip": "Muestra interés sin presión y deja espacio para que responda."
+    },
+    {
+      "id": "es_some_flirt_witty",
+      "lang": "es",
+      "category": "some_flirt",
+      "tone": "witty",
+      "text": "Tengo una pregunta muy seria: ¿café este fin de semana?",
+      "tip": "Un plan concreto y pequeño funciona mejor que 'a ver si algún día'."
+    }
+  ]
+}

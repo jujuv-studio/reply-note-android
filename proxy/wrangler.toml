@@ -1,0 +1,16 @@
+# Cloudflare Workers 설정 (무료 티어 사용 가능)
+# 1) npm i -g wrangler && wrangler login
+# 2) wrangler secret put GEMINI_API_KEY   ← API 키는 여기(시크릿)에만 넣습니다. 코드·APK에 하드코딩 금지!
+# 3) wrangler deploy
+name = "reply-note-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# 선택: 모델 변경
+#   기본 모델 = gemini-3.5-flash-lite
+#   폴백 모델 = gemini-3.1-flash-lite  (503 백오프 재시도 뒤 / 429 즉시 전환)
+# [vars]
+# GEMINI_MODEL = "gemini-3.5-flash-lite"
+# GEMINI_FALLBACK_MODEL = "gemini-3.1-flash-lite"
+
+# 참고: API 키(GEMINI_API_KEY)는 [vars]가 아니라 반드시 `wrangler secret put GEMINI_API_KEY` 시크릿으로만 넣습니다.

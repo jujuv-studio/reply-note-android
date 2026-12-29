@@ -1,0 +1,4 @@
+<resources>
+    <string name="ime_name">뭐라 답하지 키보드</string>
+    <string name="ime_notice">입력 중인 모든 글자를 수집하거나 전송하지 않습니다. 사용자가 직접 고른 문장 1개로만 3톤 답장 후보를 보여 줍니다.</string>
+</resources>
