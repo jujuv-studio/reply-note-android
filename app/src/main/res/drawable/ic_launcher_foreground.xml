@@ -19,21 +19,21 @@
         android:strokeLineJoin="round"
         android:pathData="M38,31 H70 A10,10 0 0 1 80,41 V60 A10,10 0 0 1 70,70 H46 L37,79 L40.5,70 H38 A10,10 0 0 1 28,60 V41 A10,10 0 0 1 38,31 Z" />
 
-    <!-- 왼쪽 눈 · 오른쪽 눈 -->
+    <!-- 왼쪽 눈 · 오른쪽 눈 (피클처럼 칠흑 #111111 세로 타원) -->
     <path
-        android:fillColor="#2B2114"
-        android:pathData="M38.7,46.5 a5.8,5.8 0 1,0 11.6,0 a5.8,5.8 0 1,0 -11.6,0 Z" />
+        android:fillColor="#111111"
+        android:pathData="M44.5,39.1 a4.9,6.4 0 1,0 0,12.8 a4.9,6.4 0 1,0 0,-12.8 Z" />
     <path
-        android:fillColor="#2B2114"
-        android:pathData="M57.7,46.5 a5.8,5.8 0 1,0 11.6,0 a5.8,5.8 0 1,0 -11.6,0 Z" />
+        android:fillColor="#111111"
+        android:pathData="M63.5,39.1 a4.9,6.4 0 1,0 0,12.8 a4.9,6.4 0 1,0 0,-12.8 Z" />
 
     <!-- 눈 반짝이(흰 점) -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M44.8,44.4 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z" />
+        android:pathData="M43.0,41.0 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2 Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M63.8,44.4 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z" />
+        android:pathData="M62.0,41.0 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2 Z" />
 
     <!-- 볼터치 -->
     <path
