@@ -1,5 +1,6 @@
 package com.jujuv.replynote.ui
 
+import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jujuv.replynote.BuildConfig
 import com.jujuv.replynote.ai.GeminiReplyProvider
+import com.jujuv.replynote.data.I18nCategory
+import com.jujuv.replynote.data.I18nReplyItem
 import com.jujuv.replynote.data.Prefs
 import com.jujuv.replynote.engine.AiAnalysis
 import com.jujuv.replynote.engine.DiagnosisEngine
@@ -34,6 +37,68 @@ import com.jujuv.replynote.engine.DiagnosisResult
 import com.jujuv.replynote.engine.ReplyEngine
 import com.jujuv.replynote.i18n.I18n
 import com.jujuv.replynote.i18n.Langs
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+
+/**
+ * AI 추천 답장을 '저장(★)'했을 때 저장함에 보여 주기 위한 항목.
+ * 대화 원문·캡처는 저장하지 않고, 사용자가 직접 저장을 누른 AI 답장 문구만 기기에 보관합니다.
+ */
+@Serializable
+private data class SavedAiReply(
+    val id: String = "",
+    val tone: String = "",
+    val text: String = ""
+)
+
+/** 저장한 AI 답장 목록을 앱 전용 SharedPreferences(reply_note_ai_saved)에만 보관합니다. */
+private object AiSavedStore {
+    private const val PREFS_NAME = "reply_note_ai_saved"
+    private const val KEY_ITEMS = "items_v1"
+    private const val ID_PREFIX = "aisaved_"
+
+    private val json = Json { ignoreUnknownKeys = true }
+    private val serializer = ListSerializer(SavedAiReply.serializer())
+
+    fun newId(existingCount: Int): String =
+        ID_PREFIX + (existingCount + 1).toString(36) + "_" + System.currentTimeMillis().toString(36)
+
+    fun isAiSavedId(id: String): Boolean = id.startsWith(ID_PREFIX)
+
+    fun load(context: Context): List<SavedAiReply> {
+        val raw = context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_ITEMS, "")
+            .orEmpty()
+        if (raw.isBlank()) return emptyList()
+        return runCatching { json.decodeFromString(serializer, raw) }.getOrDefault(emptyList())
+    }
+
+    fun save(context: Context, items: List<SavedAiReply>) {
+        val raw = runCatching { json.encodeToString(serializer, items) }.getOrDefault("[]")
+        context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_ITEMS, raw)
+            .apply()
+    }
+
+    /** 저장함(SavedScreen)이 기존 즐겨찾기와 같은 방식으로 읽을 수 있도록 i18n 문구 항목으로 바꿔 줍니다. */
+    fun asI18nItems(items: List<SavedAiReply>, lang: String): List<I18nReplyItem> =
+        items.map { saved ->
+            I18nReplyItem(
+                id = saved.id,
+                lang = Langs.normalize(lang),
+                category = CATEGORY_AI_SAVED,
+                tone = saved.tone,
+                text = saved.text,
+                tip = ""
+            )
+        }
+
+    const val CATEGORY_AI_SAVED = "aisaved"
+}
 
 @Composable
 fun ReplyNoteApp(
@@ -66,7 +131,7 @@ fun ReplyNoteApp(
         } else null
     }
 
-    // 0 = 홈(📸 캡처·분석) · 1 = 답장 찾기 · 2 = 채널·팁 · 3 = 저장함
+    // 0 = 홈(캡처·분석) · 1 = 답장 찾기 · 2 = 채널·팁 · 3 = 저장함
     var tab by rememberSaveable { mutableStateOf(0) }
     var tempInput by rememberSaveable { mutableStateOf("") }
     var checked by remember { mutableStateOf(setOf<String>()) }
@@ -75,6 +140,8 @@ fun ReplyNoteApp(
     var diagRecords by remember { mutableStateOf(prefs.recentDiag()) }
     var favIds by remember { mutableStateOf(prefs.favorites()) }
     var incomingNote by remember { mutableStateOf("") }
+    // 사용자가 '저장(★)'을 누른 AI 추천 답장 목록(기기 안에만 보관).
+    var aiSaved by remember { mutableStateOf(AiSavedStore.load(context)) }
 
     // Android Photo Picker: 저장소 전체 읽기 권한 없이 사용자가 고른 이미지 1장만 받습니다.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -99,6 +166,40 @@ fun ReplyNoteApp(
         Toast.makeText(context, t.copiedToast, Toast.LENGTH_SHORT).show()
     }
 
+    // AI 추천 답장 '저장(★)' 토글 — 기존 즐겨찾기(favIds)와 같은 목록을 쓰고, 문구는 AiSavedStore에 보관합니다.
+    val toggleAiSave: (String, String) -> Unit = { tone, text ->
+        val existing = aiSaved.firstOrNull { it.tone == tone && it.text == text }
+        val id = existing?.id ?: AiSavedStore.newId(aiSaved.size)
+        if (existing == null) {
+            val next = aiSaved + SavedAiReply(id = id, tone = tone, text = text)
+            aiSaved = next
+            AiSavedStore.save(context, next)
+        }
+        favIds = prefs.toggleFavorite(id)
+    }
+
+    val isAiReplySaved: (String, String) -> Boolean = { tone, text ->
+        aiSaved.any { it.tone == tone && it.text == text && it.id in favIds }
+    }
+
+    // 저장함에는 기존 즐겨찾기(120문구·폴백 문구)와 함께 저장한 AI 답장도 같은 카드 모양으로 보이도록
+    // 저장한 AI 답장을 i18n 문구 항목으로 덧붙인 ReplyEngine을 씁니다. (SavedScreen.kt 수정 없이 동작)
+    val savedEngine: ReplyEngine = remember(replyEngine, aiSaved, lang) {
+        if (aiSaved.isEmpty()) {
+            replyEngine
+        } else {
+            val base = replyEngine.i18n
+            val categoryLabels = I18n.all.mapValues { it.value.aiSavedCategory }
+            val meta = base.meta.copy(
+                categories = base.meta.categories.filter { it.id != AiSavedStore.CATEGORY_AI_SAVED } +
+                    I18nCategory(id = AiSavedStore.CATEGORY_AI_SAVED, labels = categoryLabels)
+            )
+            val items = base.items.filter { !AiSavedStore.isAiSavedId(it.id) } +
+                AiSavedStore.asI18nItems(aiSaved, lang)
+            ReplyEngine(data = replyEngine.data, i18n = base.copy(meta = meta, items = items))
+        }
+    }
+
     if (langDialogOpen) {
         LanguageDialog(
             t = t,
@@ -116,16 +217,24 @@ fun ReplyNoteApp(
         bottomBar = {
             NavigationBar(containerColor = NavyCard, tonalElevation = 0.dp) {
                 val tabs = listOf(
-                    "📸" to t.tabHome,
-                    "💬" to t.tabFind,
-                    "📌" to t.tabTips,
-                    "★" to t.tabSaved
+                    AppIcon.Home to t.tabHome,
+                    AppIcon.Chat to t.tabFind,
+                    AppIcon.Tips to t.tabTips,
+                    AppIcon.Star to t.tabSaved
                 )
                 tabs.forEachIndexed { index, item ->
+                    val selected = tab == index
+                    val tint = if (selected) Gold else TextMuted
                     NavigationBarItem(
-                        selected = tab == index,
+                        selected = selected,
                         onClick = { tab = index },
-                        icon = { Text(item.first, fontSize = 16.sp) },
+                        icon = {
+                            VectorIcon(
+                                icon = if (selected && item.first == AppIcon.Star) AppIcon.StarFilled else item.first,
+                                tint = tint,
+                                iconSize = 22.dp
+                            )
+                        },
                         label = { Text(item.second, fontSize = 11.sp) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Gold,
@@ -172,7 +281,9 @@ fun ReplyNoteApp(
                     onCopy = copyAndToast,
                     onShare = onShare,
                     onSaveDiag = { rec -> diagRecords = prefs.addDiag(rec) },
-                    onOpenFind = { tab = 1 }
+                    onOpenFind = { tab = 1 },
+                    isAiReplySaved = isAiReplySaved,
+                    onToggleAiSaved = toggleAiSave
                 )
                 1 -> FindScreen(
                     t = t,
@@ -196,7 +307,7 @@ fun ReplyNoteApp(
                     t = t,
                     langLabel = langLabel,
                     onLanguageClick = openLanguage,
-                    replyEngine = replyEngine,
+                    replyEngine = savedEngine,
                     favIds = favIds,
                     records = diagRecords,
                     onToggleFav = { id -> favIds = prefs.toggleFavorite(id) },

@@ -1,5 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  적용 위치: app/src/main/res/values/colors.xml
+  기존 항목(bg_navy, gold)은 그대로 보존하고, 런처 아이콘 배경색(ic_launcher_background)만
+  어두운 네이비(#FF070D1A) → 밝은 앰버(#FFFFB800)로 바꿨습니다.
+-->
 <resources>
     <color name="bg_navy">#FF070D1A</color>
     <color name="gold">#FFD9B978</color>
-    <color name="ic_launcher_background">#FF070D1A</color>
+    <color name="ic_launcher_background">#FFFFB800</color>
 </resources>

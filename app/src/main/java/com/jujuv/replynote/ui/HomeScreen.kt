@@ -9,6 +9,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,7 +30,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -38,14 +41,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.jujuv.replynote.ai.GeminiReplyProvider
 import com.jujuv.replynote.data.DiagRecord
 import com.jujuv.replynote.engine.AiAnalysis
@@ -58,17 +70,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** '다시 뽑기'용 — 이 화면에 머무는 동안만 마지막 AI 요청을 기억합니다. (디스크 저장 없음, 화면을 떠나면 소멸) */
+private data class LastAiRequest(
+    val text: String,
+    val imageBase64: String?
+)
 
 /**
  * 첫 화면(홈).
- * 최상단에 큰 [📸 대화 캡처 올리기] 버튼, 그 아래 [💬 말 붙여넣기] 보조 버튼만 둡니다. (관계 칩·상황 칩 같은 메뉴 벽 없음)
+ * 최상단에 큰 [대화 캡처 올리기] 버튼, 그 아래 [말 붙여넣기] 보조 버튼만 둡니다. (관계 칩·상황 칩 같은 메뉴 벽 없음)
  * 모든 UI 문구는 [UiStrings] t 로 들어와 12개국어로 표시됩니다.
+ * 아이콘은 시스템 이모지 대신 [VectorIcon] 단색 벡터로 통일했고, 골드(주요) 버튼은 한 화면에 1개만 둡니다.
  *
  * 흐름
- *  1) 캡처 이미지 선택(권한 없는 Photo Picker) 또는 공유(ACTION_SEND image/… MIME) → 미리보기
- *  2) [✨ AI로 분석하기] → 동의 팝업 → 기기에서 1600px JPEG로 줄여 프록시로 HTTPS 전송 → 3톤 답장 + 대화 온도
+ *  1) 캡처 이미지 선택(권한 없는 Photo Picker) 또는 공유(ACTION_SEND image/… MIME) → 미리보기(탭하면 전체화면 확대·핀치 줌)
+ *  2) [AI로 분석하기] → 동의 팝업 → 기기에서 보내기 좋게 최적화한 이미지/문장을 안전한 분석 서버로 전송 → 3톤 답장 + 대화 온도
  *     · AI 서버가 설정되지 않았거나 연결 실패 → 오프라인 모드(reply_data.json 120문구 + DiagnosisEngine)로 즉시 동작
- *  3) [⚡ 오프라인으로 바로 진단하기] → 붙여넣은 문장/체크리스트로 온도 진단 + 다음 한 마디 3선
+ *     · 결과가 도착하면 결과 카드로 자동 스크롤하고, 완료된 안내 배너는 숨깁니다
+ *  3) [오프라인으로 바로 진단하기] → 붙여넣은 문장/체크리스트로 온도 진단 + 다음 한 마디 3선
  *     · ko 는 기존 한국어 120문구의 구간별 3선 그대로
  *     · en·ja·zh-TW·vi·es(그 외 언어는 en 폴백)는 reply_data_i18n.json 의 언어별 폴백 3선 + 짧은 상황 팁
  *  4) [간편 체크] 8항목 체크만으로도 진단 가능
@@ -98,7 +119,9 @@ fun HomeScreen(
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
     onSaveDiag: (DiagRecord) -> Unit,
-    onOpenFind: () -> Unit
+    onOpenFind: () -> Unit,
+    isAiReplySaved: (String, String) -> Boolean,
+    onToggleAiSaved: (String, String) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -108,8 +131,41 @@ fun HomeScreen(
     var pasteOpen by remember { mutableStateOf(false) }
     var checkOpen by remember { mutableStateOf(false) }
     var showConsent by remember { mutableStateOf(false) }
+    var consentForRegenerate by remember { mutableStateOf(false) }
     var aiBusy by remember { mutableStateOf(false) }
     var aiError by remember { mutableStateOf("") }
+    var lastRequest by remember { mutableStateOf<LastAiRequest?>(null) }
+
+    // 결과 카드 자동 스크롤용 상태 (이 화면은 LazyColumn 이 아니라 verticalScroll Column 이라 ScrollState 로 이동합니다)
+    val scrollState = rememberScrollState()
+    var resultAnchorPx by remember { mutableStateOf(-1) }
+    var pendingScroll by remember { mutableStateOf(false) }
+    var resultGeneration by remember { mutableStateOf(0) }
+    var seenAi by remember { mutableStateOf(aiResult) }
+    var seenOffline by remember { mutableStateOf(offlineResult) }
+
+    val hasInput = incomingImage != null || input.isNotBlank()
+
+    // 새 결과(AI/오프라인)가 도착하면 결과 카드 위치를 다시 재고 자동 스크롤을 예약합니다.
+    LaunchedEffect(aiResult, offlineResult) {
+        val aiChanged = aiResult != null && aiResult !== seenAi
+        val offChanged = offlineResult != null && offlineResult !== seenOffline
+        seenAi = aiResult
+        seenOffline = offlineResult
+        if (aiChanged || offChanged) {
+            resultAnchorPx = -1
+            resultGeneration += 1
+            pendingScroll = true
+        }
+    }
+
+    LaunchedEffect(pendingScroll, resultAnchorPx) {
+        if (pendingScroll && resultAnchorPx >= 0) {
+            // 스크롤이 끝난 뒤에 예약을 풉니다. (먼저 풀면 키가 바뀌며 이 효과가 취소되어 스크롤이 끊깁니다)
+            scrollState.animateScrollTo(resultAnchorPx)
+            pendingScroll = false
+        }
+    }
 
     fun runOffline() {
         if (input.isBlank() && checked.isEmpty()) {
@@ -133,21 +189,26 @@ fun HomeScreen(
         onCheckedChange(emptySet())
     }
 
-    fun runAi() {
+    /**
+     * AI 분석 실행. [request] 가 있으면 '다시 뽑기'로, 이 화면에서만 기억한 직전 요청을 그대로 다시 보냅니다.
+     * 새 캡처·문장은 보낸 직후 화면에서 즉시 지웁니다(휘발 처리).
+     */
+    fun runAi(request: LastAiRequest? = null) {
         if (aiBusy) return
         val provider = aiProvider ?: return
-        if (incomingImage == null && input.isBlank()) {
+        if (request == null && incomingImage == null && input.isBlank()) {
             Toast.makeText(context, t.toastNeedContent, Toast.LENGTH_SHORT).show()
             return
         }
-        val usedText = input
-        val usedImage = incomingImage
+        val usedText = request?.text ?: input
+        val usedImage = if (request == null) incomingImage else null
+        val isRetry = request != null
         scope.launch {
             aiBusy = true
             aiError = ""
             try {
-                var base64: String? = null
-                if (usedImage != null) {
+                var base64: String? = request?.imageBase64
+                if (request == null && usedImage != null) {
                     val bytes = withContext(Dispatchers.IO) { CaptureEncoder.encodeJpeg(context, usedImage) }
                     if (bytes == null) {
                         aiError = t.errImageRead
@@ -161,26 +222,30 @@ fun HomeScreen(
                     text = usedText.ifBlank { null }
                 )
                 if (res != null) {
+                    // '다시 뽑기'용으로만 이 화면 메모리에 기억합니다. 저장하지 않으며 화면을 떠나면 사라집니다.
+                    lastRequest = LastAiRequest(text = usedText, imageBase64 = base64)
                     onOfflineResult(null)
                     onAiResult(res)
-                    // 전송 직후 캡처·문장을 화면에서도 즉시 비웁니다(휘발 처리)
-                    if (usedText.isNotBlank()) onInputChange("")
-                    onClearImage()
-                    val temp = res.temperature
-                    if (temp != null) {
-                        onSaveDiag(
-                            DiagRecord(
-                                ts = System.currentTimeMillis(),
-                                score = temp,
-                                band = diagnosisEngine.bandIndexOf(temp),
-                                badge = when {
-                                    temp >= 70 -> "warm"
-                                    temp >= 50 -> "mid"
-                                    else -> "cold"
-                                },
-                                hasText = usedText.isNotBlank()
+                    if (!isRetry) {
+                        // 전송 직후 캡처·문장을 화면에서도 즉시 비웁니다(휘발 처리)
+                        if (usedText.isNotBlank()) onInputChange("")
+                        onClearImage()
+                        val temp = res.temperature
+                        if (temp != null) {
+                            onSaveDiag(
+                                DiagRecord(
+                                    ts = System.currentTimeMillis(),
+                                    score = temp,
+                                    band = diagnosisEngine.bandIndexOf(temp),
+                                    badge = when {
+                                        temp >= 70 -> "warm"
+                                        temp >= 50 -> "mid"
+                                        else -> "cold"
+                                    },
+                                    hasText = usedText.isNotBlank()
+                                )
                             )
-                        )
+                        }
                     }
                 } else {
                     aiError = t.errAiConnect
@@ -193,7 +258,10 @@ fun HomeScreen(
 
     if (showConsent) {
         AlertDialog(
-            onDismissRequest = { showConsent = false },
+            onDismissRequest = {
+                showConsent = false
+                consentForRegenerate = false
+            },
             containerColor = NavyCard,
             titleContentColor = Gold,
             textContentColor = TextMain,
@@ -208,11 +276,19 @@ fun HomeScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showConsent = false
-                    runAi()
+                    if (consentForRegenerate) {
+                        consentForRegenerate = false
+                        runAi(lastRequest)
+                    } else {
+                        runAi()
+                    }
                 }) { Text(t.consentConfirm, color = Gold, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { showConsent = false }) { Text(t.cancel, color = TextMuted) }
+                TextButton(onClick = {
+                    showConsent = false
+                    consentForRegenerate = false
+                }) { Text(t.cancel, color = TextMuted) }
             }
         )
     }
@@ -220,12 +296,13 @@ fun HomeScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         AppHeader(t = t, langLabel = langLabel, onLanguageClick = onLanguageClick)
 
-        if (incomingNote.isNotBlank()) {
+        // 분석이 끝난 뒤에는 할 일을 안내하는 옛 배너가 결과 카드와 겹치지 않도록 숨깁니다.
+        if (incomingNote.isNotBlank() && aiResult == null && offlineResult == null) {
             Spacer(Modifier.height(10.dp))
             CardBox {
                 Text(incomingNote, color = Cream, fontSize = 13.sp, lineHeight = 19.sp)
@@ -233,18 +310,21 @@ fun HomeScreen(
         }
 
         // ── 1) 첫 화면 최상단: 큰 캡처 버튼 + 말 붙여넣기 보조 버튼 ──
-        Spacer(Modifier.height(14.dp))
+        // 골드 CTA 1개 원칙: 아직 아무것도 없을 때만 '대화 캡처 올리기'가 골드입니다.
+        Spacer(Modifier.height(12.dp))
         BigActionButton(
             title = t.bigCaptureTitle,
             subtitle = t.bigCaptureSub,
-            primary = true
+            primary = !hasInput,
+            icon = AppIcon.Camera
         ) { onPickImage() }
 
         Spacer(Modifier.height(10.dp))
         BigActionButton(
             title = t.bigPasteTitle,
             subtitle = if (pasteOpen) t.bigPasteSubCollapse else t.bigPasteSub,
-            primary = false
+            primary = false,
+            icon = AppIcon.Chat
         ) { pasteOpen = !pasteOpen }
 
         if (pasteOpen) {
@@ -268,7 +348,7 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ActionButton(t.btnClipboard, primary = true, modifier = Modifier.weight(1f)) {
+                    ActionButton(t.btnClipboard, modifier = Modifier.weight(1f)) {
                         val clip = onReadClipboard()
                         if (clip.isBlank()) {
                             Toast.makeText(context, t.clipboardEmptyToast, Toast.LENGTH_SHORT).show()
@@ -287,7 +367,7 @@ fun HomeScreen(
                 Text(t.previewTitle, color = Cream, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 SharedImagePreview(incomingImage, t)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         t.previewNote,
@@ -301,14 +381,23 @@ fun HomeScreen(
         }
 
         // ── 2) 분석 버튼 ──
-        Spacer(Modifier.height(14.dp))
+        // 골드 CTA 1개 원칙: 캡처/문장이 들어온 뒤(분석 전)에는 'AI로 분석하기'만 골드입니다.
+        Spacer(Modifier.height(12.dp))
         if (aiReady) {
             ActionButton(
                 text = if (aiBusy) t.aiButtonBusy else t.aiButton,
-                primary = true,
+                primary = hasInput,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !aiBusy
-            ) { showConsent = true }
+                enabled = !aiBusy,
+                icon = AppIcon.Sparkle
+            ) {
+                if (!hasInput) {
+                    Toast.makeText(context, t.toastNeedContent, Toast.LENGTH_SHORT).show()
+                } else {
+                    consentForRegenerate = false
+                    showConsent = true
+                }
+            }
             Spacer(Modifier.height(6.dp))
             Text(
                 t.aiButtonNote,
@@ -331,7 +420,9 @@ fun HomeScreen(
         Spacer(Modifier.height(8.dp))
         ActionButton(
             text = t.btnOffline,
-            modifier = Modifier.fillMaxWidth()
+            primary = hasInput && !aiReady,
+            modifier = Modifier.fillMaxWidth(),
+            icon = AppIcon.Bolt
         ) { runOffline() }
 
         if (aiError.isNotBlank()) {
@@ -343,14 +434,38 @@ fun HomeScreen(
 
         // ── 3) 결과 ──
         val ai = aiResult
-        if (ai != null) {
-            Spacer(Modifier.height(16.dp))
-            AiResultCard(ai, diagnosisEngine, t, onCopy, onShare, onOpenFind)
-        }
         val off = offlineResult
-        if (off != null) {
+        if (ai != null || off != null) {
             Spacer(Modifier.height(16.dp))
-            OfflineResultCard(off, t, lang, replyEngine, onCopy, onOpenFind)
+            key(resultGeneration) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .onGloballyPositioned { coords ->
+                            resultAnchorPx = coords.positionInParent().y.roundToInt()
+                        }
+                ) {
+                    if (ai != null) {
+                        AiResultCard(
+                            ai = ai,
+                            diagnosisEngine = diagnosisEngine,
+                            t = t,
+                            onCopy = onCopy,
+                            onShare = onShare,
+                            onOpenFind = onOpenFind,
+                            isSaved = isAiReplySaved,
+                            onToggleSave = onToggleAiSaved,
+                            onRegenerate = if (aiReady && lastRequest != null) ({
+                                consentForRegenerate = true
+                                showConsent = true
+                            }) else null
+                        )
+                    }
+                    if (off != null) {
+                        OfflineResultCard(off, t, lang, replyEngine, onCopy, onOpenFind)
+                    }
+                }
+            }
         }
 
         // ── 4) 간편 체크 (접기/펼치기) ──
@@ -408,17 +523,19 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionButton(t.btnRecalc, primary = true, modifier = Modifier.weight(1f)) { runOffline() }
+                ActionButton(t.btnRecalc, modifier = Modifier.weight(1f)) { runOffline() }
                 ActionButton(t.btnReset, modifier = Modifier.weight(1f)) {
                     onInputChange("")
                     onCheckedChange(emptySet())
                     onOfflineResult(null)
                     onAiResult(null)
                     aiError = ""
+                    lastRequest = null
                 }
             }
         }
 
+        // 하단 면책 문구는 이 한 곳에만 표시합니다. (결과 카드 안의 중복 면책 문구는 정리)
         Spacer(Modifier.height(12.dp))
         Text(t.disclaimer, color = TextMuted, fontSize = 11.sp, lineHeight = 17.sp)
         Spacer(Modifier.height(24.dp))
@@ -432,7 +549,10 @@ private fun AiResultCard(
     t: UiStrings,
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
-    onOpenFind: () -> Unit
+    onOpenFind: () -> Unit,
+    isSaved: (String, String) -> Boolean,
+    onToggleSave: (String, String) -> Unit,
+    onRegenerate: (() -> Unit)?
 ) {
     CardBox {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -467,11 +587,32 @@ private fun AiResultCard(
     CardBox {
         Text(t.aiRepliesTitle, color = Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        AiReplyRow(t.tonePlain, ai.plain, t, onCopy, onShare)
+        AiReplyRow(
+            tag = t.tonePlain,
+            text = ai.plain,
+            t = t,
+            saved = isSaved("short", ai.plain),
+            onCopy = onCopy,
+            onShare = onShare
+        ) { onToggleSave("short", ai.plain) }
         Spacer(Modifier.height(8.dp))
-        AiReplyRow(t.toneSoft, ai.soft, t, onCopy, onShare)
+        AiReplyRow(
+            tag = t.toneSoft,
+            text = ai.soft,
+            t = t,
+            saved = isSaved("soft", ai.soft),
+            onCopy = onCopy,
+            onShare = onShare
+        ) { onToggleSave("soft", ai.soft) }
         Spacer(Modifier.height(8.dp))
-        AiReplyRow(t.toneHumor, ai.humor, t, onCopy, onShare)
+        AiReplyRow(
+            tag = t.toneHumor,
+            text = ai.humor,
+            t = t,
+            saved = isSaved("witty", ai.humor),
+            onCopy = onCopy,
+            onShare = onShare
+        ) { onToggleSave("witty", ai.humor) }
         Spacer(Modifier.height(8.dp))
         Text(
             t.aiRepliesNote,
@@ -482,11 +623,33 @@ private fun AiResultCard(
     }
 
     Spacer(Modifier.height(10.dp))
-    ActionButton(t.btnMoreReplies, modifier = Modifier.fillMaxWidth()) { onOpenFind() }
+    if (onRegenerate != null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActionButton(
+                text = t.btnRegenerate,
+                modifier = Modifier.weight(1f),
+                icon = AppIcon.Refresh
+            ) { onRegenerate() }
+            ActionButton(
+                text = t.btnMoreReplies,
+                modifier = Modifier.weight(1f)
+            ) { onOpenFind() }
+        }
+    } else {
+        ActionButton(t.btnMoreReplies, modifier = Modifier.fillMaxWidth()) { onOpenFind() }
+    }
 }
 
 @Composable
-private fun AiReplyRow(tag: String, text: String, t: UiStrings, onCopy: (String) -> Unit, onShare: (String) -> Unit) {
+private fun AiReplyRow(
+    tag: String,
+    text: String,
+    t: UiStrings,
+    saved: Boolean,
+    onCopy: (String) -> Unit,
+    onShare: (String) -> Unit,
+    onToggleSave: () -> Unit
+) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -497,12 +660,25 @@ private fun AiReplyRow(tag: String, text: String, t: UiStrings, onCopy: (String)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Pill(tag, bg = GoldDim, fg = Cream)
             Spacer(Modifier.weight(1f))
+            MiniToggleButton(
+                text = if (saved) t.aiSaved else t.aiSave,
+                icon = if (saved) AppIcon.StarFilled else AppIcon.Star,
+                active = saved,
+                onClick = onToggleSave
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(text, color = TextMain, fontSize = 15.sp, lineHeight = 23.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             MiniCopy(t.copy) { onCopy(text) }
             Spacer(Modifier.width(6.dp))
             MiniCopy(t.share) { onShare(text) }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(text, color = TextMain, fontSize = 15.sp, lineHeight = 23.sp)
     }
 }
 
@@ -641,7 +817,11 @@ private fun NextLine(tag: String, text: String, tip: String, t: UiStrings, onCop
         Text(text, color = TextMain, fontSize = 14.sp, lineHeight = 21.sp)
         if (tip.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
-            Text("💡 $tip", color = TextMuted, fontSize = 12.sp, lineHeight = 18.sp)
+            Row(verticalAlignment = Alignment.Top) {
+                VectorIcon(AppIcon.Tips, tint = Gold, iconSize = 13.dp, modifier = Modifier.padding(top = 2.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(tip, color = TextMuted, fontSize = 12.sp, lineHeight = 18.sp)
+            }
         }
     }
 }
@@ -666,17 +846,47 @@ private fun SharedImagePreview(uri: Uri, t: UiStrings) {
             }.getOrNull()
         }
     }
+    var zoomOpen by remember { mutableStateOf(false) }
     val bmp = bitmap
     if (bmp != null) {
-        Image(
-            bitmap = bmp,
-            contentDescription = t.previewContentDesc,
-            modifier = Modifier
+        // 인라인 미리보기는 컴팩트하게(150dp) 줄여 바로 아래 'AI로 분석하기' 버튼이 첫 화면에 보이게 합니다.
+        // 이미지를 탭하면 전체화면 확대 보기(핀치 줌·드래그·더블탭)가 열립니다.
+        Box(
+            Modifier
                 .fillMaxWidth()
-                .heightIn(max = 260.dp)
-                .clip(RoundedCornerShape(12.dp)),
-            contentScale = ContentScale.Fit
-        )
+                .height(150.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { zoomOpen = true }
+        ) {
+            Image(
+                bitmap = bmp,
+                contentDescription = t.previewContentDesc,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            Row(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xCC070D1A))
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                VectorIcon(AppIcon.Expand, tint = Cream, iconSize = 12.dp)
+                Spacer(Modifier.width(4.dp))
+                Text(t.previewZoomHint, color = Cream, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        if (zoomOpen) {
+            ZoomablePreviewDialog(
+                bitmap = bmp,
+                contentDescription = t.previewContentDesc,
+                hint = t.zoomHint,
+                closeLabel = t.close,
+                onDismiss = { zoomOpen = false }
+            )
+        }
     } else {
         Box(
             Modifier
@@ -687,6 +897,87 @@ private fun SharedImagePreview(uri: Uri, t: UiStrings) {
             contentAlignment = Alignment.Center
         ) {
             Text(t.imageLoading, color = TextMuted, fontSize = 12.sp)
+        }
+    }
+}
+
+/** 캡처 미리보기 전체화면 확대 보기 — 두 손가락 핀치 줌(1~4배) + 드래그 + 더블탭(1배 ↔ 2.5배) + 우상단 닫기. */
+@Composable
+private fun ZoomablePreviewDialog(
+    bitmap: ImageBitmap,
+    contentDescription: String,
+    hint: String,
+    closeLabel: String,
+    onDismiss: () -> Unit
+) {
+    var scale by remember { mutableStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color(0xF2070D1A))
+                .pointerInput(Unit) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        val nextScale = (scale * zoom).coerceIn(1f, 4f)
+                        scale = nextScale
+                        offset = if (nextScale <= 1f) {
+                            Offset.Zero
+                        } else {
+                            Offset(offset.x + pan.x, offset.y + pan.y)
+                        }
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onDoubleTap = {
+                            if (scale > 1f) {
+                                scale = 1f
+                                offset = Offset.Zero
+                            } else {
+                                scale = 2.5f
+                            }
+                        }
+                    )
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = contentDescription,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = offset.x
+                        translationY = offset.y
+                    },
+                contentScale = ContentScale.Fit
+            )
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xCC18243C))
+                    .semantics { this.contentDescription = closeLabel }
+                    .clickable { onDismiss() }
+                    .padding(10.dp)
+            ) {
+                VectorIcon(AppIcon.Close, tint = Cream, iconSize = 20.dp)
+            }
+            Text(
+                hint,
+                color = TextMuted,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+            )
         }
     }
 }

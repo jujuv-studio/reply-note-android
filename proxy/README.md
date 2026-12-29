@@ -46,6 +46,8 @@ wrangler deploy                         # 예: https://reply-note-proxy.<계정>
 | `POST /reply` | `{ "relation", "situation", "incomingText", "lang": "ko" }` | `{ "plain", "soft", "humor", "source": "ai" }` |
 | 오류 | — | `{ "error": "...", "status"?: 업스트림 코드 }` (400/405/413/422/429/500/502) |
 
+- `/analyze`는 `mode:"image"`면서 `text`도 같이 오면 **둘 다** Gemini에 보냅니다 — 이미지 파트 뒤에 `[사용자 추가 상황/메시지]` 라벨로 텍스트를 붙입니다. 텍스트만 있으면 `[상대 메시지]` 라벨로 보냅니다. 이미지·텍스트 둘 다 비면 `400 empty_input`.
+
 ## 개인정보 원칙
 - 요청 본문(캡처 이미지·대화 문장)은 메모리에서만 처리하며 **로그·저장하지 않습니다(휘발 처리).**
 - 응답에는 `cache-control: no-store`를 붙입니다.

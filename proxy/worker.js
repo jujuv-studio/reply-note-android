@@ -249,7 +249,7 @@ function buildRequest(path, body) {
   const parts = [];
   const prompt = [
     '너는 대화 답장 코치다. 첨부된 대화 캡처 이미지(또는 아래 텍스트)를 읽고 답한다.',
-    '1) 이미지 속에서 상대방이 보낸 마지막 메시지(들)를 읽어라. 여러 화자가 보이면 상대(왼쪽 말풍선·상대 이름)의 마지막 메시지를 기준으로 삼는다.',
+    '1) 이미지 속에서 상대방이 보낸 마지막 메시지(들)를 읽어라. 여러 화자가 보이면 상대(왼쪽 말풍선·상대 이름)의 마지막 메시지를 기준으로 삼는다. 텍스트가 함께 붙어 있으면([상대 메시지] 또는 [사용자 추가 상황/메시지]) 그 내용도 함께 반영한다.',
     '2) 관계(직장·썸·연인·친구·가족·단톡방 등)를 대화 분위기로 추정하되, 사람 이름·회사명 같은 개인 식별 정보는 추측하지 않는다.',
     '3) 답장을 담백(plain)·부드럽게(soft)·유머(humor) 3톤으로 각각 1개씩, 각 1~2문장으로 써라.',
     '4) reading: 대화 분위기와 상대 의도, 그리고 그렇게 본 추천 이유를 1~2문장으로 부드럽게 해석(단정 금지). temperature: 0~100 정수로 대화 온도 추정(애매하면 50).',
@@ -258,15 +258,18 @@ function buildRequest(path, body) {
     '반드시 JSON 객체만 출력: {"plain":"...","soft":"...","humor":"...","reading":"...","temperature":0}'
   ].join('\n');
   parts.push({ text: prompt });
-  if (mode === 'image' && str(body.imageBase64)) {
-    const b64 = str(body.imageBase64).replace(/\s+/g, '');
+  const rawImage = mode === 'image' ? str(body.imageBase64) : '';
+  const hasImage = !!rawImage;
+  if (hasImage) {
+    const b64 = rawImage.replace(/\s+/g, '');
     if (b64.length > MAX_IMAGE_B64_CHARS) return { error: 'image_too_large', status: 413 };
     parts.push({ inline_data: { mime_type: sanitizeMime(body.mimeType), data: b64 } });
-  } else if (text) {
-    parts.push({ text: '[상대 메시지]\n' + text });
-  } else {
-    return { error: 'empty_input', status: 400 };
   }
+  // 이미지에 붙은 텍스트도 버리지 않고 함께 보냅니다(이미지가 있으면 '사용자 추가 상황/메시지', 텍스트만 있으면 '상대 메시지').
+  if (text) {
+    parts.push({ text: (hasImage ? '[사용자 추가 상황/메시지]\n' : '[상대 메시지]\n') + text });
+  }
+  if (!hasImage && !text) return { error: 'empty_input', status: 400 };
   return { payload: { contents: [{ role: 'user', parts }], generationConfig: geminiConfig() }, lang };
 }
 

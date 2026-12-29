@@ -80,6 +80,25 @@ reset();
 r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=' });
 const parts = JSON.parse(callLog[0].init.body).contents[0].parts;
 ok(r.status === 200 && parts.length === 2 && parts[1].inline_data.mime_type === 'image/jpeg' && parts[1].inline_data.data === 'aGVsbG8=', '/analyze(image) → inline_data Base64 전달');
+ok(parts.every((p, i) => i === 0 || !('text' in p)), '이미지만 보낼 때는 메시지 텍스트 파트 없음');
+
+// v2.1: 이미지 + 텍스트를 함께 보내면 텍스트를 버리지 않고 [사용자 추가 상황/메시지]로 붙입니다.
+reset();
+r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=', text: '상대가 어제부터 답장이 없어' });
+const partsImgText = JSON.parse(callLog[0].init.body).contents[0].parts;
+ok(r.status === 200 && partsImgText.length === 3 && partsImgText[1].inline_data.data === 'aGVsbG8=', '/analyze(image+text) → 이미지 파트 유지(총 3파트)');
+ok(partsImgText[2].text === '[사용자 추가 상황/메시지]\n상대가 어제부터 답장이 없어', '이미지+텍스트 → text 가 [사용자 추가 상황/메시지]로 함께 전달');
+
+reset();
+r = await call('/analyze', 'POST', { mode: 'text', text: '오늘 바빠?' });
+const partsTextOnly = JSON.parse(callLog[0].init.body).contents[0].parts;
+ok(r.status === 200 && partsTextOnly.length === 2 && partsTextOnly[1].text === '[상대 메시지]\n오늘 바빠?', '텍스트만 → [상대 메시지] 라벨로 전달');
+
+// 이미지+빈 텍스트(공백뿐)는 이미지만 보낸 것과 동일
+reset();
+r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=', text: '   ' });
+const partsBlank = JSON.parse(callLog[0].init.body).contents[0].parts;
+ok(r.status === 200 && partsBlank.length === 2, '이미지+공백 텍스트 → 텍스트 파트 없이 이미지만');
 
 nextModelText = JSON.stringify({ plain: '', soft: '', humor: '', reading: '대화 내용을 읽을 수 없어요', temperature: null });
 r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=' });
