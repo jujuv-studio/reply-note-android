@@ -23,7 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jujuv.replynote.BuildConfig
@@ -37,6 +39,7 @@ import com.jujuv.replynote.engine.DiagnosisResult
 import com.jujuv.replynote.engine.ReplyEngine
 import com.jujuv.replynote.i18n.I18n
 import com.jujuv.replynote.i18n.Langs
+import com.jujuv.replynote.util.SfxPlayer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -115,6 +118,12 @@ fun ReplyNoteApp(
     onShare: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+
+    // 효과음(소리) 켜짐/꺼짐 — SfxPlayer 의 SharedPreferences(reply_note_sfx · sfx_enabled, 기본 켜짐)에 저장됩니다.
+    var sfxOn by remember { mutableStateOf(SfxPlayer.isEnabled(context)) }
+    // 가벼운 미세 진동(햅틱) — 기기의 햅틱 설정을 그대로 따릅니다.
+    val hapticTick: () -> Unit = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
 
     // UI 언어(12개국어). 첫 실행엔 기기 로케일로 자동 매핑된 값이 Prefs에 저장되어 있고, 수동 변경도 Prefs에 남습니다.
     var lang by remember { mutableStateOf(prefs.lang()) }
@@ -164,18 +173,39 @@ fun ReplyNoteApp(
     val copyAndToast: (String) -> Unit = { text ->
         onCopy(text)
         Toast.makeText(context, t.copiedToast, Toast.LENGTH_SHORT).show()
+        SfxPlayer.playCopy(context) // 가벼운 "톡!" 효과음
+        hapticTick()
+    }
+
+    // 헤더의 소리/음소거 토글 — SharedPreferences 에 저장하고, 켤 때는 확인용으로 짧은 톤을 한 번 들려줍니다.
+    val toggleSfx: () -> Unit = {
+        val next = SfxPlayer.toggle(context)
+        sfxOn = next
+        if (next) SfxPlayer.playSave(context)
+        hapticTick()
+    }
+
+    // 답장 찾기 · 저장함의 ☆ 저장 토글 — 저장할 때만 작은 반짝임 효과음, 해제는 미세 진동만.
+    val toggleFav: (String) -> Unit = { id ->
+        val wasFav = id in favIds
+        favIds = prefs.toggleFavorite(id)
+        if (!wasFav) SfxPlayer.playSave(context)
+        hapticTick()
     }
 
     // AI 추천 답장 '저장(★)' 토글 — 기존 즐겨찾기(favIds)와 같은 목록을 쓰고, 문구는 AiSavedStore에 보관합니다.
     val toggleAiSave: (String, String) -> Unit = { tone, text ->
         val existing = aiSaved.firstOrNull { it.tone == tone && it.text == text }
         val id = existing?.id ?: AiSavedStore.newId(aiSaved.size)
+        val wasSaved = id in favIds
         if (existing == null) {
             val next = aiSaved + SavedAiReply(id = id, tone = tone, text = text)
             aiSaved = next
             AiSavedStore.save(context, next)
         }
         favIds = prefs.toggleFavorite(id)
+        if (!wasSaved) SfxPlayer.playSave(context) // ★ 저장 — 작은 반짝임 3음
+        hapticTick()
     }
 
     val isAiReplySaved: (String, String) -> Boolean = { tone, text ->
@@ -283,7 +313,9 @@ fun ReplyNoteApp(
                     onSaveDiag = { rec -> diagRecords = prefs.addDiag(rec) },
                     onOpenFind = { tab = 1 },
                     isAiReplySaved = isAiReplySaved,
-                    onToggleAiSaved = toggleAiSave
+                    onToggleAiSaved = toggleAiSave,
+                    sfxEnabled = sfxOn,
+                    onToggleSfx = toggleSfx
                 )
                 1 -> FindScreen(
                     t = t,
@@ -292,7 +324,7 @@ fun ReplyNoteApp(
                     onLanguageClick = openLanguage,
                     engine = replyEngine,
                     favIds = favIds,
-                    onToggleFav = { id -> favIds = prefs.toggleFavorite(id) },
+                    onToggleFav = toggleFav,
                     onCopy = copyAndToast,
                     onShare = onShare
                 )
@@ -310,7 +342,7 @@ fun ReplyNoteApp(
                     replyEngine = savedEngine,
                     favIds = favIds,
                     records = diagRecords,
-                    onToggleFav = { id -> favIds = prefs.toggleFavorite(id) },
+                    onToggleFav = toggleFav,
                     onClearRecords = {
                         prefs.clearDiag()
                         diagRecords = emptyList()

@@ -77,8 +77,17 @@ def main():
     check(not dangerous, "INTERNET 외 권한 0건", f"허용되지 않은 권한: {dangerous}")
 
     services = [e for e in root.iter() if local(e.tag) == "service"]
-    receivers = [e for e in root.iter() if local(e.tag) in ("receiver", "provider", "activity-alias")]
-    check(len(services) == 0 and len(receivers) == 0, "app 서비스·리시버·프로바이더 0건 (IME는 1단계 미등록)", f"컴포넌트 발견: service={len(services)}, other={len(receivers)}")
+    receivers = [e for e in root.iter() if local(e.tag) in ("receiver", "activity-alias")]
+    # v2.3: 시즌 인사말 카드 이미지 공유용 FileProvider 1건만 허용 (exported=false · grantUriPermissions=true · 권한 추가 0)
+    providers = [e for e in root.iter() if local(e.tag) == "provider"]
+    fp_ok = (len(providers) == 1
+             and providers[0].attrib.get(ANDROID + "name") == "androidx.core.content.FileProvider"
+             and providers[0].attrib.get(ANDROID + "authorities") == "${applicationId}.fileprovider"
+             and providers[0].attrib.get(ANDROID + "exported") == "false"
+             and providers[0].attrib.get(ANDROID + "grantUriPermissions") == "true")
+    check(len(services) == 0 and len(receivers) == 0 and (not providers or fp_ok),
+          "app 서비스·리시버·activity-alias 0건 · FileProvider 1건만 허용 (IME는 1단계 미등록)",
+          f"컴포넌트 발견: service={len(services)}, other={len(receivers)}, provider={len(providers)}")
 
     bad_attr = []
     for e in root.iter():

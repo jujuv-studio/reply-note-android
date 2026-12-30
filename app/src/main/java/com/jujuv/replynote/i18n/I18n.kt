@@ -181,7 +181,9 @@ data class UiStrings(
     val aiSavedCategory: String,
     val previewZoomHint: String,
     val zoomHint: String,
-    val close: String
+    val close: String,
+    val sfxMuteDesc: String,
+    val sfxUnmuteDesc: String
 ) {
     fun badgeLabel(badge: String): String = when (badge) {
         "warm" -> badgeWarm
@@ -231,7 +233,7 @@ object I18n {
         errImageRead = "이미지를 읽지 못했어요. 다른 캡처로 다시 시도하거나 '말 붙여넣기'로 옮겨 적어 주세요.",
         errAiConnect = "AI 서버에 연결하지 못했어요. 아래 '오프라인으로 바로 진단하기'로도 바로 확인할 수 있어요.",
         consentTitle = "AI 분석 전송 동의",
-        consentBody = "선택한 캡처 이미지(또는 붙여넣은 문장)는 답장 3개와 대화 온도를 만들기 위해서만 안전한 분석 서버를 거쳐 Google Gemini로 전송됩니다.\\n\\n· 이미지는 기기에서 보내기 좋게 자동으로 최적화한 뒤 전송합니다.\\n· 전송 직후 앱 화면에서도 캡처·문장을 바로 지우고, 서버는 요청 내용을 저장하지 않습니다.\\n· 동의하지 않아도 오프라인 진단·답장 120문구는 그대로 쓸 수 있어요.",
+        consentBody = "선택한 캡처 이미지(또는 붙여넣은 문장)는 답장 3개와 대화 온도를 만들기 위해서만 안전한 분석 서버를 거쳐 Google Gemini로 전송됩니다.\\n\\n· 이미지는 기기에서 보내기 좋게 자동으로 최적화한 뒤 전송합니다.\\n· 전송 직후 앱 화면에서도 캡처·문장을 바로 지우고, 서버는 요청 내용을 저장하지 않습니다.\\n· 동의하지 않아도 오프라인 진단·답장 480문구는 그대로 쓸 수 있어요.",
         consentConfirm = "동의하고 분석",
         bigCaptureTitle = "대화 캡처 올리기",
         bigCaptureSub = "대화 화면을 캡처해 올리면 AI가 읽고 담백·부드럽게·유머 답장 3개와 대화 온도를 만들어요",
@@ -251,7 +253,7 @@ object I18n {
         aiButton = "AI로 분석하기 (답장 3개 + 대화 온도)",
         aiButtonNote = "누를 때마다 전송 동의 팝업을 확인합니다. 동의하면 캡처 또는 문장이 안전한 분석 서버로 전송되고, 전송 직후 앱에서도 바로 지워져요.",
         offlineBuildTitle = "이 빌드는 AI 서버 주소가 비어 있어 오프라인 모드로 동작해요.",
-        offlineBuildBody = "답장 120문구와 대화 온도 진단은 인터넷 없이 바로 되고, 캡처 이미지 속 글자는 '말 붙여넣기'로 옮겨 적으면 진단할 수 있어요. (AI 캡처 판은 AI_PROXY_BASE_URL을 넣어 빌드하면 켜집니다)",
+        offlineBuildBody = "답장 480문구와 대화 온도 진단은 인터넷 없이 바로 되고, 캡처 이미지 속 글자는 '말 붙여넣기'로 옮겨 적으면 진단할 수 있어요. (AI 캡처 판은 AI_PROXY_BASE_URL을 넣어 빌드하면 켜집니다)",
         btnOffline = "오프라인으로 바로 진단하기 (기기 안 계산)",
         btnCheckOpen = "간편 체크 접기",
         btnCheck = "간편 체크로 직접 진단하기",
@@ -263,7 +265,7 @@ object I18n {
         aiTempLine = "대화 온도 %d°C · %s",
         aiRepliesTitle = "AI 추천 답장 3선",
         aiRepliesNote = "AI가 만든 참고용 문구예요. 실제 관계와 상황에 맞게 다듬어 보내세요.",
-        btnMoreReplies = "답장 120문구에서 더 고르기",
+        btnMoreReplies = "답장 480문구에서 더 고르기",
         relTemp = "관계 온도",
         offlineReadingTitle = "상대 심리 참고 해석",
         offlineAvoidTitle = "지금 피할 행동",
@@ -345,7 +347,9 @@ object I18n {
         aiSavedCategory = "AI 추천 답장",
         previewZoomHint = "탭해서 크게 보기",
         zoomHint = "두 손가락으로 확대 · 두 번 탭하면 크게/작게",
-        close = "닫기"
+        close = "닫기",
+        sfxMuteDesc = "효과음 끄기",
+        sfxUnmuteDesc = "효과음 켜기"
     )
 
     val L_en: UiStrings = UiStrings(
@@ -371,7 +375,7 @@ object I18n {
         errImageRead = "Couldn't read the image. Try another screenshot, or copy the text into 'Paste message'.",
         errAiConnect = "Couldn't reach the AI server. Tap 'Diagnose offline now' right below for an instant result.",
         consentTitle = "Consent to AI analysis",
-        consentBody = "Your chosen screenshot (or pasted text) is sent only to create 3 replies and a conversation temperature, through a secure analysis server to Google Gemini.\\n\\n· Images are automatically optimized on your device before sending.\\n· Right after sending, the screenshot/text is cleared from the app screen, and the server does not store request content.\\n· Even if you decline, offline diagnosis and the 120 reply lines still work.",
+        consentBody = "Your chosen screenshot (or pasted text) is sent only to create 3 replies and a conversation temperature, through a secure analysis server to Google Gemini.\\n\\n· Images are automatically optimized on your device before sending.\\n· Right after sending, the screenshot/text is cleared from the app screen, and the server does not store request content.\\n· Even if you decline, offline diagnosis and the 480 reply lines still work.",
         consentConfirm = "Agree & analyze",
         bigCaptureTitle = "Upload chat screenshot",
         bigCaptureSub = "Upload a screenshot of your chat and AI reads it to create 3 replies (plain, soft, humorous) and a conversation temperature",
@@ -391,7 +395,7 @@ object I18n {
         aiButton = "Analyze with AI (3 replies + temp)",
         aiButtonNote = "Each tap shows a consent prompt. If you agree, the screenshot or text is sent to a secure analysis server and cleared from the app right after.",
         offlineBuildTitle = "This build has no AI server URL, so it runs in offline mode.",
-        offlineBuildBody = "The 120 reply lines and conversation temperature work without internet. For text inside a screenshot, copy it into 'Paste message'. (The AI capture edition turns on when built with AI_PROXY_BASE_URL.)",
+        offlineBuildBody = "The 480 reply lines and conversation temperature work without internet. For text inside a screenshot, copy it into 'Paste message'. (The AI capture edition turns on when built with AI_PROXY_BASE_URL.)",
         btnOffline = "Diagnose offline now (on-device)",
         btnCheckOpen = "Hide quick check",
         btnCheck = "Diagnose with quick check",
@@ -403,7 +407,7 @@ object I18n {
         aiTempLine = "Conversation temp %d°C · %s",
         aiRepliesTitle = "Top 3 AI replies",
         aiRepliesNote = "AI-generated reference lines. Adjust them to your real relationship and situation before sending.",
-        btnMoreReplies = "Pick more from the 120 reply lines",
+        btnMoreReplies = "Pick more from the 480 reply lines",
         relTemp = "Relationship temp",
         offlineReadingTitle = "A gentle read on their mood",
         offlineAvoidTitle = "Avoid for now",
@@ -485,7 +489,9 @@ object I18n {
         aiSavedCategory = "AI reply",
         previewZoomHint = "Tap to enlarge",
         zoomHint = "Pinch to zoom · Double-tap to enlarge or reset",
-        close = "Close"
+        close = "Close",
+        sfxMuteDesc = "Turn off sound effects",
+        sfxUnmuteDesc = "Turn on sound effects"
     )
 
     val L_ja: UiStrings = UiStrings(
@@ -511,7 +517,7 @@ object I18n {
         errImageRead = "画像を読み込めませんでした。別のスクショで再試行するか、「メッセージを貼り付け」で書き写してください。",
         errAiConnect = "AIサーバーに接続できませんでした。下の「オフラインですぐ診断」でもすぐに確認できます。",
         consentTitle = "AI分析の送信に同意",
-        consentBody = "選んだスクリーンショット（または貼り付けた文）は、返信3案と会話温度の生成のためだけに、安全な分析サーバー経由で Google Gemini へ送信されます。\\n\\n・画像は端末内で送信に適した形に自動で最適化してから送ります。\\n・送信直後にアプリ画面からもスクショ・文を消し、サーバーはリクエスト内容を保存しません。\\n・同意しなくてもオフライン診断と返信120例はそのまま使えます。",
+        consentBody = "選んだスクリーンショット（または貼り付けた文）は、返信3案と会話温度の生成のためだけに、安全な分析サーバー経由で Google Gemini へ送信されます。\\n\\n・画像は端末内で送信に適した形に自動で最適化してから送ります。\\n・送信直後にアプリ画面からもスクショ・文を消し、サーバーはリクエスト内容を保存しません。\\n・同意しなくてもオフライン診断と返信480例はそのまま使えます。",
         consentConfirm = "同意して分析",
         bigCaptureTitle = "会話スクショをアップロード",
         bigCaptureSub = "会話画面のスクショを上げると、AIが読み取って素直・やわらか・ユーモアの返信3案と会話温度を作ります",
@@ -531,7 +537,7 @@ object I18n {
         aiButton = "AIで分析（返信3案＋会話温度）",
         aiButtonNote = "押すたびに送信の同意ポップアップを確認します。同意するとスクショまたは文が安全な分析サーバーへ送信され、送信直後にアプリからも消えます。",
         offlineBuildTitle = "このビルドはAIサーバーURLが空のため、オフラインモードで動きます。",
-        offlineBuildBody = "返信120例と会話温度の診断はネットなしですぐ使えます。スクショ内の文字は「メッセージを貼り付け」に書き写せば診断できます。（AIキャプチャ版はAI_PROXY_BASE_URLを入れてビルドすると有効）",
+        offlineBuildBody = "返信480例と会話温度の診断はネットなしですぐ使えます。スクショ内の文字は「メッセージを貼り付け」に書き写せば診断できます。（AIキャプチャ版はAI_PROXY_BASE_URLを入れてビルドすると有効）",
         btnOffline = "オフラインですぐ診断（端末内で計算）",
         btnCheckOpen = "簡易チェックを閉じる",
         btnCheck = "簡易チェックで直接診断",
@@ -543,7 +549,7 @@ object I18n {
         aiTempLine = "会話温度 %d°C · %s",
         aiRepliesTitle = "AIおすすめ返信3選",
         aiRepliesNote = "AIが作った参考文です。実際の関係や状況に合わせて整えてから送ってください。",
-        btnMoreReplies = "返信120例からもっと選ぶ",
+        btnMoreReplies = "返信480例からもっと選ぶ",
         relTemp = "関係温度",
         offlineReadingTitle = "相手の気持ちの参考解釈",
         offlineAvoidTitle = "今は避けたい行動",
@@ -625,7 +631,9 @@ object I18n {
         aiSavedCategory = "AIおすすめ返信",
         previewZoomHint = "タップで拡大",
         zoomHint = "ピンチで拡大・ダブルタップで拡大/リセット",
-        close = "閉じる"
+        close = "閉じる",
+        sfxMuteDesc = "効果音をオフ",
+        sfxUnmuteDesc = "効果音をオン"
     )
 
     val L_zh_CN: UiStrings = UiStrings(
@@ -651,7 +659,7 @@ object I18n {
         errImageRead = "无法读取图片。请换一张截图重试，或用「粘贴内容」手动输入。",
         errAiConnect = "连接不上 AI 服务器。点下面的「离线立即诊断」也能马上看到结果。",
         consentTitle = "同意发送 AI 分析",
-        consentBody = "你选择的截图（或粘贴的文字）仅用于生成 3 条回复和对话温度，会经由安全分析服务器发送到 Google Gemini。\\n\\n· 图片会在本机自动优化后再发送。\\n· 发送后应用会立即清除截图和文字，服务器不会保存请求内容。\\n· 即使不同意，离线诊断和 120 条回复语仍可正常使用。",
+        consentBody = "你选择的截图（或粘贴的文字）仅用于生成 3 条回复和对话温度，会经由安全分析服务器发送到 Google Gemini。\\n\\n· 图片会在本机自动优化后再发送。\\n· 发送后应用会立即清除截图和文字，服务器不会保存请求内容。\\n· 即使不同意，离线诊断和 480 条回复语仍可正常使用。",
         consentConfirm = "同意并分析",
         bigCaptureTitle = "上传聊天截图",
         bigCaptureSub = "上传聊天画面截图，AI 会读取并生成直白、柔和、幽默 3 条回复和对话温度",
@@ -671,7 +679,7 @@ object I18n {
         aiButton = "AI 分析（3 条回复 + 对话温度）",
         aiButtonNote = "每次点击都会弹出同意窗口。同意后截图或文字会发到安全分析服务器，发送后应用里也会立即清除。",
         offlineBuildTitle = "此版本未填写 AI 服务器地址，正以离线模式运行。",
-        offlineBuildBody = "120 条回复语和对话温度诊断无需联网即可使用；截图里的文字可用「粘贴内容」手动输入后诊断。（AI 截图版在构建时填入 AI_PROXY_BASE_URL 即会开启）",
+        offlineBuildBody = "480 条回复语和对话温度诊断无需联网即可使用；截图里的文字可用「粘贴内容」手动输入后诊断。（AI 截图版在构建时填入 AI_PROXY_BASE_URL 即会开启）",
         btnOffline = "离线立即诊断（本机计算）",
         btnCheckOpen = "收起快速检查",
         btnCheck = "用快速检查直接诊断",
@@ -683,7 +691,7 @@ object I18n {
         aiTempLine = "对话温度 %d°C · %s",
         aiRepliesTitle = "AI 推荐 3 条回复",
         aiRepliesNote = "这是 AI 生成的参考语句，请按实际关系和情况润色后再发送。",
-        btnMoreReplies = "从 120 条回复语里再挑",
+        btnMoreReplies = "从 480 条回复语里再挑",
         relTemp = "关系温度",
         offlineReadingTitle = "对方心理解读（参考）",
         offlineAvoidTitle = "现在别做的事",
@@ -765,7 +773,9 @@ object I18n {
         aiSavedCategory = "AI 推荐回复",
         previewZoomHint = "点按放大",
         zoomHint = "双指缩放 · 双击放大/还原",
-        close = "关闭"
+        close = "关闭",
+        sfxMuteDesc = "关闭音效",
+        sfxUnmuteDesc = "开启音效"
     )
 
     val L_zh_TW: UiStrings = UiStrings(
@@ -791,7 +801,7 @@ object I18n {
         errImageRead = "無法讀取圖片。請換一張截圖重試，或用「貼上內容」手動輸入。",
         errAiConnect = "連不上 AI 伺服器。點下方的「離線立即診斷」也能馬上看到結果。",
         consentTitle = "同意傳送 AI 分析",
-        consentBody = "你選擇的截圖（或貼上的文字）僅用於產生 3 則回覆和對話溫度，會經由安全分析伺服器傳送到 Google Gemini。\\n\\n· 圖片會在本機自動最佳化後再傳送。\\n· 傳送後 App 會立即清除截圖和文字，伺服器不會儲存請求內容。\\n· 即使不同意，離線診斷和 120 則回覆範本仍可正常使用。",
+        consentBody = "你選擇的截圖（或貼上的文字）僅用於產生 3 則回覆和對話溫度，會經由安全分析伺服器傳送到 Google Gemini。\\n\\n· 圖片會在本機自動最佳化後再傳送。\\n· 傳送後 App 會立即清除截圖和文字，伺服器不會儲存請求內容。\\n· 即使不同意，離線診斷和 480 則回覆範本仍可正常使用。",
         consentConfirm = "同意並分析",
         bigCaptureTitle = "上傳聊天截圖",
         bigCaptureSub = "上傳聊天畫面截圖，AI 會讀取並產生直白、柔和、幽默 3 則回覆和對話溫度",
@@ -811,7 +821,7 @@ object I18n {
         aiButton = "AI 分析（3 則回覆 + 對話溫度）",
         aiButtonNote = "每次點擊都會跳出同意視窗。同意後截圖或文字會傳到安全分析伺服器，傳送後 App 裡也會立即清除。",
         offlineBuildTitle = "此版本未填入 AI 伺服器網址，正以離線模式運作。",
-        offlineBuildBody = "120 則回覆範本和對話溫度診斷不需網路即可使用；截圖裡的文字可用「貼上內容」手動輸入後診斷。（AI 截圖版在建置時填入 AI_PROXY_BASE_URL 即會開啟）",
+        offlineBuildBody = "480 則回覆範本和對話溫度診斷不需網路即可使用；截圖裡的文字可用「貼上內容」手動輸入後診斷。（AI 截圖版在建置時填入 AI_PROXY_BASE_URL 即會開啟）",
         btnOffline = "離線立即診斷（本機計算）",
         btnCheckOpen = "收起快速檢查",
         btnCheck = "用快速檢查直接診斷",
@@ -823,7 +833,7 @@ object I18n {
         aiTempLine = "對話溫度 %d°C · %s",
         aiRepliesTitle = "AI 推薦 3 則回覆",
         aiRepliesNote = "這是 AI 產生的參考語句，請依實際關係和情況潤飾後再傳送。",
-        btnMoreReplies = "從 120 則回覆範本再挑",
+        btnMoreReplies = "從 480 則回覆範本再挑",
         relTemp = "關係溫度",
         offlineReadingTitle = "對方心理解讀（參考）",
         offlineAvoidTitle = "現在別做的事",
@@ -905,7 +915,9 @@ object I18n {
         aiSavedCategory = "AI 推薦回覆",
         previewZoomHint = "點一下放大",
         zoomHint = "雙指縮放 · 點兩下放大/還原",
-        close = "關閉"
+        close = "關閉",
+        sfxMuteDesc = "關閉音效",
+        sfxUnmuteDesc = "開啟音效"
     )
 
     val L_vi: UiStrings = UiStrings(
@@ -931,7 +943,7 @@ object I18n {
         errImageRead = "Không đọc được ảnh. Hãy thử ảnh chụp khác hoặc chép nội dung vào 'Dán tin nhắn'.",
         errAiConnect = "Không kết nối được máy chủ AI. Nhấn 'Chẩn đoán ngoại tuyến ngay' bên dưới để xem kết quả ngay.",
         consentTitle = "Đồng ý gửi phân tích AI",
-        consentBody = "Ảnh chụp bạn chọn (hoặc văn bản đã dán) chỉ được gửi đến Google Gemini qua một máy chủ phân tích an toàn để tạo 3 câu trả lời và nhiệt độ cuộc trò chuyện.\\n\\n· Ảnh được tối ưu hóa tự động trên máy trước khi gửi.\\n· Ngay sau khi gửi, ứng dụng xóa ảnh và văn bản khỏi màn hình, máy chủ không lưu nội dung yêu cầu.\\n· Dù không đồng ý, chẩn đoán ngoại tuyến và 120 câu trả lời vẫn dùng bình thường.",
+        consentBody = "Ảnh chụp bạn chọn (hoặc văn bản đã dán) chỉ được gửi đến Google Gemini qua một máy chủ phân tích an toàn để tạo 3 câu trả lời và nhiệt độ cuộc trò chuyện.\\n\\n· Ảnh được tối ưu hóa tự động trên máy trước khi gửi.\\n· Ngay sau khi gửi, ứng dụng xóa ảnh và văn bản khỏi màn hình, máy chủ không lưu nội dung yêu cầu.\\n· Dù không đồng ý, chẩn đoán ngoại tuyến và 480 câu trả lời vẫn dùng bình thường.",
         consentConfirm = "Đồng ý & phân tích",
         bigCaptureTitle = "Tải ảnh chụp trò chuyện",
         bigCaptureSub = "Tải ảnh chụp màn hình chat, AI sẽ đọc và tạo 3 câu trả lời (thẳng thắn, nhẹ nhàng, hài hước) cùng nhiệt độ cuộc trò chuyện",
@@ -951,7 +963,7 @@ object I18n {
         aiButton = "Phân tích bằng AI (3 câu trả lời + nhiệt độ)",
         aiButtonNote = "Mỗi lần nhấn đều hiện hộp đồng ý. Nếu đồng ý, ảnh chụp hoặc văn bản được gửi đến máy chủ phân tích an toàn và xóa khỏi ứng dụng ngay sau đó.",
         offlineBuildTitle = "Bản dựng này chưa có địa chỉ máy chủ AI nên chạy ở chế độ ngoại tuyến.",
-        offlineBuildBody = "120 câu trả lời và chẩn đoán nhiệt độ dùng ngay không cần mạng. Chữ trong ảnh chụp có thể chép vào 'Dán tin nhắn' để chẩn đoán. (Bản AI chụp màn hình bật khi dựng với AI_PROXY_BASE_URL.)",
+        offlineBuildBody = "480 câu trả lời và chẩn đoán nhiệt độ dùng ngay không cần mạng. Chữ trong ảnh chụp có thể chép vào 'Dán tin nhắn' để chẩn đoán. (Bản AI chụp màn hình bật khi dựng với AI_PROXY_BASE_URL.)",
         btnOffline = "Chẩn đoán ngoại tuyến ngay (tính trên máy)",
         btnCheckOpen = "Thu gọn kiểm tra nhanh",
         btnCheck = "Chẩn đoán bằng kiểm tra nhanh",
@@ -963,7 +975,7 @@ object I18n {
         aiTempLine = "Nhiệt độ trò chuyện %d°C · %s",
         aiRepliesTitle = "Top 3 câu trả lời AI",
         aiRepliesNote = "Đây là câu do AI tạo để tham khảo. Hãy chỉnh lại cho hợp với mối quan hệ và tình huống thật trước khi gửi.",
-        btnMoreReplies = "Chọn thêm từ 120 câu trả lời",
+        btnMoreReplies = "Chọn thêm từ 480 câu trả lời",
         relTemp = "Nhiệt độ quan hệ",
         offlineReadingTitle = "Đọc ý đối phương (tham khảo)",
         offlineAvoidTitle = "Tránh làm lúc này",
@@ -1045,7 +1057,9 @@ object I18n {
         aiSavedCategory = "Câu trả lời AI",
         previewZoomHint = "Nhấn để phóng to",
         zoomHint = "Chụm hai ngón để phóng to · Nhấn đúp để phóng to/thu lại",
-        close = "Đóng"
+        close = "Đóng",
+        sfxMuteDesc = "Tắt hiệu ứng âm thanh",
+        sfxUnmuteDesc = "Bật hiệu ứng âm thanh"
     )
 
     val L_th: UiStrings = UiStrings(
@@ -1071,7 +1085,7 @@ object I18n {
         errImageRead = "อ่านภาพไม่ได้ ลองภาพอื่น หรือพิมพ์ข้อความที่ 'วางข้อความ'",
         errAiConnect = "เชื่อมต่อเซิร์ฟเวอร์ AI ไม่ได้ แตะ 'วินิจฉัยออฟไลน์ทันที' ด้านล่างเพื่อดูผลได้ทันที",
         consentTitle = "ยินยอมส่งข้อมูลวิเคราะห์ AI",
-        consentBody = "ภาพหน้าจอ (หรือข้อความที่วาง) จะถูกส่งไปยัง Google Gemini ผ่านเซิร์ฟเวอร์วิเคราะห์ที่ปลอดภัย เพื่อสร้างคำตอบ 3 แบบและอุณหภูมิบทสนทนาเท่านั้น\\n\\n· ภาพจะถูกปรับให้เหมาะสมในเครื่องโดยอัตโนมัติก่อนส่ง\\n· ส่งเสร็จแล้วแอปจะลบภาพและข้อความออกจากหน้าจอทันที เซิร์ฟเวอร์ไม่บันทึกเนื้อหาคำขอ\\n· ถ้าไม่ยินยอม การวินิจฉัยออฟไลน์และคำตอบ 120 แบบก็ยังใช้ได้ตามปกติ",
+        consentBody = "ภาพหน้าจอ (หรือข้อความที่วาง) จะถูกส่งไปยัง Google Gemini ผ่านเซิร์ฟเวอร์วิเคราะห์ที่ปลอดภัย เพื่อสร้างคำตอบ 3 แบบและอุณหภูมิบทสนทนาเท่านั้น\\n\\n· ภาพจะถูกปรับให้เหมาะสมในเครื่องโดยอัตโนมัติก่อนส่ง\\n· ส่งเสร็จแล้วแอปจะลบภาพและข้อความออกจากหน้าจอทันที เซิร์ฟเวอร์ไม่บันทึกเนื้อหาคำขอ\\n· ถ้าไม่ยินยอม การวินิจฉัยออฟไลน์และคำตอบ 480 แบบก็ยังใช้ได้ตามปกติ",
         consentConfirm = "ยินยอมและวิเคราะห์",
         bigCaptureTitle = "อัปโหลดภาพแชต",
         bigCaptureSub = "อัปโหลดภาพหน้าจอแชต AI จะอ่านแล้วสร้างคำตอบ 3 แบบ (ตรงไปตรงมา อ่อนโยน ตลก) และอุณหภูมิบทสนทนา",
@@ -1091,7 +1105,7 @@ object I18n {
         aiButton = "วิเคราะห์ด้วย AI (3 คำตอบ + อุณหภูมิ)",
         aiButtonNote = "ทุกครั้งที่กดจะมีหน้าต่างขอความยินยอม เมื่อยินยอม ภาพหรือข้อความจะถูกส่งไปเซิร์ฟเวอร์วิเคราะห์ที่ปลอดภัย และลบออกจากแอปทันที",
         offlineBuildTitle = "เวอร์ชันนี้ยังไม่ได้ใส่ที่อยู่เซิร์ฟเวอร์ AI จึงทำงานในโหมดออฟไลน์",
-        offlineBuildBody = "คำตอบ 120 แบบและการวินิจฉัยอุณหภูมิใช้ได้ทันทีไม่ต้องต่อเน็ต ข้อความในภาพหน้าจอ พิมพ์ลงใน 'วางข้อความ' เพื่อวินิจฉัยได้ (เวอร์ชัน AI จะเปิดเมื่อบิลด์พร้อม AI_PROXY_BASE_URL)",
+        offlineBuildBody = "คำตอบ 480 แบบและการวินิจฉัยอุณหภูมิใช้ได้ทันทีไม่ต้องต่อเน็ต ข้อความในภาพหน้าจอ พิมพ์ลงใน 'วางข้อความ' เพื่อวินิจฉัยได้ (เวอร์ชัน AI จะเปิดเมื่อบิลด์พร้อม AI_PROXY_BASE_URL)",
         btnOffline = "วินิจฉัยออฟไลน์ทันที (คำนวณในเครื่อง)",
         btnCheckOpen = "ย่อการตรวจเร็ว",
         btnCheck = "วินิจฉัยด้วยการตรวจเร็ว",
@@ -1103,7 +1117,7 @@ object I18n {
         aiTempLine = "อุณหภูมิบทสนทนา %d°C · %s",
         aiRepliesTitle = "3 คำตอบแนะนำจาก AI",
         aiRepliesNote = "เป็นประโยคอ้างอิงที่ AI สร้าง ปรับให้เข้ากับความสัมพันธ์และสถานการณ์จริงก่อนส่ง",
-        btnMoreReplies = "เลือกเพิ่มจากคำตอบ 120 แบบ",
+        btnMoreReplies = "เลือกเพิ่มจากคำตอบ 480 แบบ",
         relTemp = "อุณหภูมิความสัมพันธ์",
         offlineReadingTitle = "ตีความจิตใจอีกฝ่าย (อ้างอิง)",
         offlineAvoidTitle = "สิ่งที่ควรเลี่ยงตอนนี้",
@@ -1185,7 +1199,9 @@ object I18n {
         aiSavedCategory = "คำตอบจาก AI",
         previewZoomHint = "แตะเพื่อขยาย",
         zoomHint = "หุบนิ้วเพื่อซูม · ดับเบิลแตะเพื่อขยาย/ย่อ",
-        close = "ปิด"
+        close = "ปิด",
+        sfxMuteDesc = "ปิดเสียงเอฟเฟกต์",
+        sfxUnmuteDesc = "เปิดเสียงเอฟเฟกต์"
     )
 
     val L_id: UiStrings = UiStrings(
@@ -1211,7 +1227,7 @@ object I18n {
         errImageRead = "Gambar tidak bisa dibaca. Coba tangkapan layar lain, atau salin teksnya ke 'Tempel pesan'.",
         errAiConnect = "Tidak bisa terhubung ke server AI. Ketuk 'Diagnosis offline sekarang' di bawah untuk hasil instan.",
         consentTitle = "Persetujuan kirim analisis AI",
-        consentBody = "Tangkapan layar (atau teks yang ditempel) hanya dikirim ke Google Gemini melalui server analisis yang aman untuk membuat 3 balasan dan suhu percakapan.\\n\\n· Gambar dioptimalkan otomatis di perangkat sebelum dikirim.\\n· Setelah terkirim, tangkapan layar/teks langsung dihapus dari layar aplikasi, dan server tidak menyimpan isi permintaan.\\n· Walau tidak setuju, diagnosis offline dan 120 kalimat balasan tetap bisa dipakai.",
+        consentBody = "Tangkapan layar (atau teks yang ditempel) hanya dikirim ke Google Gemini melalui server analisis yang aman untuk membuat 3 balasan dan suhu percakapan.\\n\\n· Gambar dioptimalkan otomatis di perangkat sebelum dikirim.\\n· Setelah terkirim, tangkapan layar/teks langsung dihapus dari layar aplikasi, dan server tidak menyimpan isi permintaan.\\n· Walau tidak setuju, diagnosis offline dan 480 kalimat balasan tetap bisa dipakai.",
         consentConfirm = "Setuju & analisis",
         bigCaptureTitle = "Unggah tangkapan layar chat",
         bigCaptureSub = "Unggah tangkapan layar percakapan, AI membacanya lalu membuat 3 balasan (lugas, lembut, humor) dan suhu percakapan",
@@ -1231,7 +1247,7 @@ object I18n {
         aiButton = "Analisis dengan AI (3 balasan + suhu)",
         aiButtonNote = "Setiap ketukan menampilkan pop-up persetujuan. Jika setuju, tangkapan layar atau teks dikirim ke server analisis yang aman dan langsung dihapus dari aplikasi.",
         offlineBuildTitle = "Build ini belum punya alamat server AI, jadi berjalan dalam mode offline.",
-        offlineBuildBody = "120 kalimat balasan dan diagnosis suhu percakapan langsung jalan tanpa internet. Teks di tangkapan layar bisa disalin ke 'Tempel pesan'. (Versi AI capture aktif bila dibangun dengan AI_PROXY_BASE_URL.)",
+        offlineBuildBody = "480 kalimat balasan dan diagnosis suhu percakapan langsung jalan tanpa internet. Teks di tangkapan layar bisa disalin ke 'Tempel pesan'. (Versi AI capture aktif bila dibangun dengan AI_PROXY_BASE_URL.)",
         btnOffline = "Diagnosis offline sekarang (di perangkat)",
         btnCheckOpen = "Tutup cek cepat",
         btnCheck = "Diagnosis dengan cek cepat",
@@ -1243,7 +1259,7 @@ object I18n {
         aiTempLine = "Suhu percakapan %d°C · %s",
         aiRepliesTitle = "3 balasan rekomendasi AI",
         aiRepliesNote = "Ini kalimat referensi buatan AI. Sesuaikan dengan hubungan dan situasi nyata sebelum dikirim.",
-        btnMoreReplies = "Pilih lagi dari 120 kalimat balasan",
+        btnMoreReplies = "Pilih lagi dari 480 kalimat balasan",
         relTemp = "Suhu hubungan",
         offlineReadingTitle = "Tafsiran suasana hati (referensi)",
         offlineAvoidTitle = "Hindari sekarang",
@@ -1325,7 +1341,9 @@ object I18n {
         aiSavedCategory = "Balasan AI",
         previewZoomHint = "Ketuk untuk memperbesar",
         zoomHint = "Cubit untuk zoom · Ketuk dua kali untuk memperbesar/kembali",
-        close = "Tutup"
+        close = "Tutup",
+        sfxMuteDesc = "Matikan efek suara",
+        sfxUnmuteDesc = "Nyalakan efek suara"
     )
 
     val L_es: UiStrings = UiStrings(
@@ -1351,7 +1369,7 @@ object I18n {
         errImageRead = "No se pudo leer la imagen. Prueba con otra captura o escribe el texto en 'Pegar mensaje'.",
         errAiConnect = "No se pudo conectar con el servidor de IA. Pulsa 'Diagnosticar sin conexión ahora' para ver un resultado al instante.",
         consentTitle = "Consentimiento para el análisis con IA",
-        consentBody = "La captura elegida (o el texto pegado) se envía a Google Gemini a través de un servidor de análisis seguro solo para generar 3 respuestas y una temperatura de la conversación.\\n\\n· La imagen se optimiza automáticamente en tu dispositivo antes de enviarla.\\n· Justo después del envío, la captura y el texto se borran de la pantalla de la app, y el servidor no guarda el contenido de la solicitud.\\n· Aunque no aceptes, el diagnóstico sin conexión y las 120 frases de respuesta siguen funcionando.",
+        consentBody = "La captura elegida (o el texto pegado) se envía a Google Gemini a través de un servidor de análisis seguro solo para generar 3 respuestas y una temperatura de la conversación.\\n\\n· La imagen se optimiza automáticamente en tu dispositivo antes de enviarla.\\n· Justo después del envío, la captura y el texto se borran de la pantalla de la app, y el servidor no guarda el contenido de la solicitud.\\n· Aunque no aceptes, el diagnóstico sin conexión y las 480 frases de respuesta siguen funcionando.",
         consentConfirm = "Aceptar y analizar",
         bigCaptureTitle = "Subir captura del chat",
         bigCaptureSub = "Sube una captura de la conversación y la IA leerá para crear 3 respuestas (directa, suave, con humor) y la temperatura del chat",
@@ -1371,7 +1389,7 @@ object I18n {
         aiButton = "Analizar con IA (3 respuestas + temperatura)",
         aiButtonNote = "Cada pulsación muestra un aviso de consentimiento. Si aceptas, la captura o el texto se envía a un servidor de análisis seguro y se borra de la app al instante.",
         offlineBuildTitle = "Esta versión no tiene URL del servidor de IA, así que funciona en modo sin conexión.",
-        offlineBuildBody = "Las 120 frases de respuesta y el diagnóstico de temperatura funcionan sin internet. El texto de una captura se puede escribir en 'Pegar mensaje'. (La edición con IA se activa si compilas con AI_PROXY_BASE_URL.)",
+        offlineBuildBody = "Las 480 frases de respuesta y el diagnóstico de temperatura funcionan sin internet. El texto de una captura se puede escribir en 'Pegar mensaje'. (La edición con IA se activa si compilas con AI_PROXY_BASE_URL.)",
         btnOffline = "Diagnosticar sin conexión ahora (en el dispositivo)",
         btnCheckOpen = "Ocultar chequeo rápido",
         btnCheck = "Diagnosticar con chequeo rápido",
@@ -1383,7 +1401,7 @@ object I18n {
         aiTempLine = "Temperatura del chat %d°C · %s",
         aiRepliesTitle = "3 respuestas recomendadas por IA",
         aiRepliesNote = "Son frases de referencia creadas por IA. Ajústalas a tu relación y situación reales antes de enviar.",
-        btnMoreReplies = "Elegir más entre las 120 frases",
+        btnMoreReplies = "Elegir más entre las 480 frases",
         relTemp = "Temperatura de la relación",
         offlineReadingTitle = "Lectura del ánimo (referencia)",
         offlineAvoidTitle = "Evita por ahora",
@@ -1465,7 +1483,9 @@ object I18n {
         aiSavedCategory = "Respuesta de IA",
         previewZoomHint = "Toca para ampliar",
         zoomHint = "Pellizca para ampliar · Doble toque para ampliar o restablecer",
-        close = "Cerrar"
+        close = "Cerrar",
+        sfxMuteDesc = "Desactivar efectos de sonido",
+        sfxUnmuteDesc = "Activar efectos de sonido"
     )
 
     val L_fr: UiStrings = UiStrings(
@@ -1491,7 +1511,7 @@ object I18n {
         errImageRead = "Impossible de lire l’image. Réessayez avec une autre capture ou recopiez le texte dans « Coller un message ».",
         errAiConnect = "Impossible de joindre le serveur d’IA. Appuyez sur « Diagnostiquer hors ligne maintenant » ci-dessous pour un résultat immédiat.",
         consentTitle = "Consentement à l’envoi pour l’analyse IA",
-        consentBody = "La capture choisie (ou le texte collé) est envoyée à Google Gemini via un serveur d’analyse sécurisé uniquement pour générer 3 réponses et une température de conversation.\\n\\n· L’image est optimisée automatiquement sur votre appareil avant l’envoi.\\n· Juste après l’envoi, la capture et le texte sont effacés de l’écran de l’application, et le serveur ne conserve pas le contenu des requêtes.\\n· Même sans accepter, le diagnostic hors ligne et les 120 phrases de réponse restent utilisables.",
+        consentBody = "La capture choisie (ou le texte collé) est envoyée à Google Gemini via un serveur d’analyse sécurisé uniquement pour générer 3 réponses et une température de conversation.\\n\\n· L’image est optimisée automatiquement sur votre appareil avant l’envoi.\\n· Juste après l’envoi, la capture et le texte sont effacés de l’écran de l’application, et le serveur ne conserve pas le contenu des requêtes.\\n· Même sans accepter, le diagnostic hors ligne et les 480 phrases de réponse restent utilisables.",
         consentConfirm = "Accepter et analyser",
         bigCaptureTitle = "Uploader une capture du chat",
         bigCaptureSub = "Uploadez une capture de la conversation : l’IA lit et crée 3 réponses (franche, douce, humoristique) et la température du chat",
@@ -1511,7 +1531,7 @@ object I18n {
         aiButton = "Analyser avec l’IA (3 réponses + température)",
         aiButtonNote = "Chaque appui affiche une confirmation de consentement. Si vous acceptez, la capture ou le texte est envoyé à un serveur d’analyse sécurisé et effacé de l’application juste après.",
         offlineBuildTitle = "Cette version n’a pas d’adresse de serveur IA, elle fonctionne donc en mode hors ligne.",
-        offlineBuildBody = "Les 120 phrases de réponse et le diagnostic de température marchent sans internet. Le texte d’une capture se recopie dans « Coller un message ». (La version IA s’active si vous compilez avec AI_PROXY_BASE_URL.)",
+        offlineBuildBody = "Les 480 phrases de réponse et le diagnostic de température marchent sans internet. Le texte d’une capture se recopie dans « Coller un message ». (La version IA s’active si vous compilez avec AI_PROXY_BASE_URL.)",
         btnOffline = "Diagnostiquer hors ligne maintenant (sur l’appareil)",
         btnCheckOpen = "Replier le contrôle rapide",
         btnCheck = "Diagnostiquer avec le contrôle rapide",
@@ -1523,7 +1543,7 @@ object I18n {
         aiTempLine = "Température du chat %d°C · %s",
         aiRepliesTitle = "3 réponses proposées par l’IA",
         aiRepliesNote = "Ce sont des phrases de référence générées par l’IA. Adaptez-les à votre relation et à la situation réelle avant d’envoyer.",
-        btnMoreReplies = "Choisir plus parmi les 120 phrases",
+        btnMoreReplies = "Choisir plus parmi les 480 phrases",
         relTemp = "Température de la relation",
         offlineReadingTitle = "Lecture de son état d’esprit (repère)",
         offlineAvoidTitle = "À éviter pour l’instant",
@@ -1605,7 +1625,9 @@ object I18n {
         aiSavedCategory = "Réponse IA",
         previewZoomHint = "Appuyer pour agrandir",
         zoomHint = "Pincez pour zoomer · Double appui pour agrandir ou réinitialiser",
-        close = "Fermer"
+        close = "Fermer",
+        sfxMuteDesc = "Désactiver les effets sonores",
+        sfxUnmuteDesc = "Activer les effets sonores"
     )
 
     val L_de: UiStrings = UiStrings(
@@ -1631,7 +1653,7 @@ object I18n {
         errImageRead = "Bild konnte nicht gelesen werden. Versuche einen anderen Screenshot oder tippe den Text bei „Nachricht einfügen“ ein.",
         errAiConnect = "Keine Verbindung zum KI-Server. Tippe unten auf „Jetzt offline diagnostizieren“ für ein sofortiges Ergebnis.",
         consentTitle = "Einwilligung zum KI-Versand",
-        consentBody = "Der gewählte Screenshot (oder der eingefügte Text) wird ausschließlich zur Erstellung von 3 Antworten und einer Gesprächs-Temperatur über einen sicheren Analyse-Server an Google Gemini gesendet.\\n\\n· Bilder werden auf dem Gerät vor dem Senden automatisch optimiert.\\n· Direkt nach dem Senden werden Screenshot und Text vom App-Bildschirm gelöscht, und der Server speichert keine Anfrageinhalte.\\n· Auch ohne Einwilligung funktionieren die Offline-Diagnose und die 120 Antwortsätze.",
+        consentBody = "Der gewählte Screenshot (oder der eingefügte Text) wird ausschließlich zur Erstellung von 3 Antworten und einer Gesprächs-Temperatur über einen sicheren Analyse-Server an Google Gemini gesendet.\\n\\n· Bilder werden auf dem Gerät vor dem Senden automatisch optimiert.\\n· Direkt nach dem Senden werden Screenshot und Text vom App-Bildschirm gelöscht, und der Server speichert keine Anfrageinhalte.\\n· Auch ohne Einwilligung funktionieren die Offline-Diagnose und die 480 Antwortsätze.",
         consentConfirm = "Zustimmen & analysieren",
         bigCaptureTitle = "Chat-Screenshot hochladen",
         bigCaptureSub = "Lade einen Screenshot deines Chats hoch – die KI liest ihn und erstellt 3 Antworten (klar, sanft, humorvoll) und die Gesprächs-Temperatur",
@@ -1651,7 +1673,7 @@ object I18n {
         aiButton = "Mit KI analysieren (3 Antworten + Temperatur)",
         aiButtonNote = "Bei jedem Tippen erscheint eine Einwilligungsabfrage. Wenn du zustimmst, wird der Screenshot oder Text an einen sicheren Analyse-Server gesendet und sofort danach aus der App gelöscht.",
         offlineBuildTitle = "Dieser Build hat keine KI-Server-Adresse und läuft daher im Offline-Modus.",
-        offlineBuildBody = "Die 120 Antwortsätze und die Temperatur-Diagnose funktionieren ohne Internet. Text aus einem Screenshot kannst du unter „Nachricht einfügen“ abtippen. (Die KI-Version wird aktiv, wenn du mit AI_PROXY_BASE_URL baust.)",
+        offlineBuildBody = "Die 480 Antwortsätze und die Temperatur-Diagnose funktionieren ohne Internet. Text aus einem Screenshot kannst du unter „Nachricht einfügen“ abtippen. (Die KI-Version wird aktiv, wenn du mit AI_PROXY_BASE_URL baust.)",
         btnOffline = "Jetzt offline diagnostizieren (auf dem Gerät)",
         btnCheckOpen = "Schnellcheck einklappen",
         btnCheck = "Mit Schnellcheck diagnostizieren",
@@ -1663,7 +1685,7 @@ object I18n {
         aiTempLine = "Gesprächs-Temperatur %d°C · %s",
         aiRepliesTitle = "3 KI-Antwortvorschläge",
         aiRepliesNote = "Dies sind KI-generierte Referenzsätze. Passe sie an deine echte Beziehung und Situation an, bevor du sendest.",
-        btnMoreReplies = "Mehr aus den 120 Antwortsätzen wählen",
+        btnMoreReplies = "Mehr aus den 480 Antwortsätzen wählen",
         relTemp = "Beziehungs-Temperatur",
         offlineReadingTitle = "Deutung ihrer/seiner Stimmung (Anhaltspunkt)",
         offlineAvoidTitle = "Jetzt vermeiden",
@@ -1745,7 +1767,9 @@ object I18n {
         aiSavedCategory = "KI-Antwort",
         previewZoomHint = "Tippen zum Vergrößern",
         zoomHint = "Mit zwei Fingern zoomen · Doppeltipp zum Vergrößern/Zurücksetzen",
-        close = "Schließen"
+        close = "Schließen",
+        sfxMuteDesc = "Soundeffekte aus",
+        sfxUnmuteDesc = "Soundeffekte an"
     )
 
     val L_pt: UiStrings = UiStrings(
@@ -1771,7 +1795,7 @@ object I18n {
         errImageRead = "Não foi possível ler a imagem. Tente outra captura ou digite o texto em 'Colar mensagem'.",
         errAiConnect = "Não foi possível conectar ao servidor de IA. Toque em 'Diagnosticar offline agora' abaixo para ver o resultado na hora.",
         consentTitle = "Consentimento para envio da análise de IA",
-        consentBody = "A captura escolhida (ou o texto colado) é enviada ao Google Gemini por um servidor de análise seguro apenas para gerar 3 respostas e uma temperatura da conversa.\\n\\n· A imagem é otimizada automaticamente no dispositivo antes de ser enviada.\\n· Logo após o envio, a captura e o texto são apagados da tela do app, e o servidor não armazena o conteúdo das solicitações.\\n· Mesmo sem aceitar, o diagnóstico offline e as 120 frases de resposta continuam funcionando.",
+        consentBody = "A captura escolhida (ou o texto colado) é enviada ao Google Gemini por um servidor de análise seguro apenas para gerar 3 respostas e uma temperatura da conversa.\\n\\n· A imagem é otimizada automaticamente no dispositivo antes de ser enviada.\\n· Logo após o envio, a captura e o texto são apagados da tela do app, e o servidor não armazena o conteúdo das solicitações.\\n· Mesmo sem aceitar, o diagnóstico offline e as 480 frases de resposta continuam funcionando.",
         consentConfirm = "Aceitar e analisar",
         bigCaptureTitle = "Enviar captura do chat",
         bigCaptureSub = "Envie uma captura da conversa: a IA lê e cria 3 respostas (direta, suave, com humor) e a temperatura do chat",
@@ -1791,7 +1815,7 @@ object I18n {
         aiButton = "Analisar com IA (3 respostas + temperatura)",
         aiButtonNote = "Cada toque mostra um aviso de consentimento. Se aceitar, a captura ou o texto é enviado a um servidor de análise seguro e apagado do app na hora.",
         offlineBuildTitle = "Esta versão não tem URL do servidor de IA, então funciona em modo offline.",
-        offlineBuildBody = "As 120 frases de resposta e o diagnóstico de temperatura funcionam sem internet. O texto de uma captura pode ser digitado em 'Colar mensagem'. (A versão com IA ativa quando o build inclui AI_PROXY_BASE_URL.)",
+        offlineBuildBody = "As 480 frases de resposta e o diagnóstico de temperatura funcionam sem internet. O texto de uma captura pode ser digitado em 'Colar mensagem'. (A versão com IA ativa quando o build inclui AI_PROXY_BASE_URL.)",
         btnOffline = "Diagnosticar offline agora (no dispositivo)",
         btnCheckOpen = "Recolher checagem rápida",
         btnCheck = "Diagnosticar com checagem rápida",
@@ -1803,7 +1827,7 @@ object I18n {
         aiTempLine = "Temperatura do chat %d°C · %s",
         aiRepliesTitle = "3 respostas recomendadas pela IA",
         aiRepliesNote = "São frases de referência geradas pela IA. Ajuste à sua relação e situação reais antes de enviar.",
-        btnMoreReplies = "Escolher mais entre as 120 frases",
+        btnMoreReplies = "Escolher mais entre as 480 frases",
         relTemp = "Temperatura da relação",
         offlineReadingTitle = "Leitura do ânimo (referência)",
         offlineAvoidTitle = "Evite por agora",
@@ -1885,7 +1909,9 @@ object I18n {
         aiSavedCategory = "Resposta da IA",
         previewZoomHint = "Toque para ampliar",
         zoomHint = "Pinça para ampliar · Toque duas vezes para ampliar ou voltar",
-        close = "Fechar"
+        close = "Fechar",
+        sfxMuteDesc = "Desativar efeitos sonoros",
+        sfxUnmuteDesc = "Ativar efeitos sonoros"
     )
 
     val all: Map<String, UiStrings> = mapOf(

@@ -38,6 +38,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -66,7 +69,9 @@ enum class AppIcon {
     Globe,
     Refresh,
     Close,
-    Expand
+    Expand,
+    SoundOn,
+    SoundOff
 }
 
 /** [AppIcon] 하나를 [tint] 단색으로 그립니다. */
@@ -273,6 +278,47 @@ fun VectorIcon(
                 drawLine(color = tint, start = Offset(w * 0.22f, h * 0.56f), end = Offset(w * 0.22f, h * 0.78f), strokeWidth = sw, cap = StrokeCap.Round)
                 drawLine(color = tint, start = Offset(w * 0.22f, h * 0.78f), end = Offset(w * 0.44f, h * 0.78f), strokeWidth = sw, cap = StrokeCap.Round)
             }
+
+            AppIcon.SoundOn, AppIcon.SoundOff -> {
+                // 스피커 몸통(채움) + 켜짐이면 두 겹 음파 호, 꺼짐이면 X
+                drawPath(
+                    Path().apply {
+                        moveTo(w * 0.10f, h * 0.38f)
+                        lineTo(w * 0.26f, h * 0.38f)
+                        lineTo(w * 0.48f, h * 0.18f)
+                        lineTo(w * 0.48f, h * 0.82f)
+                        lineTo(w * 0.26f, h * 0.62f)
+                        lineTo(w * 0.10f, h * 0.62f)
+                        close()
+                    },
+                    color = tint
+                )
+                if (icon == AppIcon.SoundOn) {
+                    val cx = w * 0.48f
+                    val cy = h * 0.50f
+                    drawArc(
+                        color = tint,
+                        startAngle = -42f,
+                        sweepAngle = 84f,
+                        useCenter = false,
+                        topLeft = Offset(cx - unit * 0.20f, cy - unit * 0.20f),
+                        size = Size(unit * 0.40f, unit * 0.40f),
+                        style = Stroke(width = sw, cap = StrokeCap.Round)
+                    )
+                    drawArc(
+                        color = tint,
+                        startAngle = -42f,
+                        sweepAngle = 84f,
+                        useCenter = false,
+                        topLeft = Offset(cx - unit * 0.34f, cy - unit * 0.34f),
+                        size = Size(unit * 0.68f, unit * 0.68f),
+                        style = Stroke(width = sw, cap = StrokeCap.Round)
+                    )
+                } else {
+                    drawLine(color = tint, start = Offset(w * 0.66f, h * 0.38f), end = Offset(w * 0.90f, h * 0.62f), strokeWidth = sw, cap = StrokeCap.Round)
+                    drawLine(color = tint, start = Offset(w * 0.90f, h * 0.38f), end = Offset(w * 0.66f, h * 0.62f), strokeWidth = sw, cap = StrokeCap.Round)
+                }
+            }
         }
     }
 }
@@ -280,13 +326,17 @@ fun VectorIcon(
 /**
  * 화면 최상단 헤더 — 앱 이름·한 줄 소개·신뢰 배지와 함께, 오른쪽 위에 컴팩트 언어 전환 버튼을 둡니다.
  * (버튼을 누르면 12개국어 목록 시트가 열립니다)
+ * [onSfxToggle] 을 넘긴 화면(홈)에는 언어 버튼 왼쪽에 작은 효과음 켜기/끄기 토글을 함께 둡니다.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppHeader(
     t: UiStrings,
     langLabel: String,
-    onLanguageClick: () -> Unit
+    onLanguageClick: () -> Unit,
+    sfxEnabled: Boolean = true,
+    sfxDesc: String = "",
+    onSfxToggle: (() -> Unit)? = null
 ) {
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
@@ -296,6 +346,14 @@ fun AppHeader(
                 Text(t.tagline, color = TextMuted, fontSize = 13.sp)
             }
             Spacer(Modifier.width(8.dp))
+            if (onSfxToggle != null) {
+                SfxToggleButton(
+                    enabled = sfxEnabled,
+                    desc = sfxDesc,
+                    onClick = onSfxToggle
+                )
+                Spacer(Modifier.width(6.dp))
+            }
             LangButton(langLabel, onLanguageClick)
         }
         Spacer(Modifier.height(8.dp))
@@ -307,6 +365,31 @@ fun AppHeader(
             Pill(t.pillOnDevice, bg = Color(0xFF13261F), fg = Mint)
             Pill(t.pillZeroPerm, bg = GoldDim, fg = Cream)
         }
+    }
+}
+
+/**
+ * 헤더의 작은 효과음 켜기/끄기 토글 — 단색 벡터 스피커 아이콘만 씁니다. (이모지 없음)
+ * 켜짐: 골드 테두리 + 음파 호 / 꺼짐: 회색 테두리 + X. 누르면 [onClick] 으로 상태를 뒤집습니다.
+ */
+@Composable
+fun SfxToggleButton(enabled: Boolean, desc: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Box(
+        Modifier
+            .size(30.dp)
+            .clip(shape)
+            .background(NavyChip)
+            .border(BorderStroke(1.dp, if (enabled) Gold else LineSoft), shape)
+            .semantics { this.contentDescription = desc }
+            .clickable(role = Role.Button) { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        VectorIcon(
+            icon = if (enabled) AppIcon.SoundOn else AppIcon.SoundOff,
+            tint = if (enabled) Gold else TextMuted,
+            iconSize = 15.dp
+        )
     }
 }
 
@@ -436,19 +519,24 @@ fun ActionButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: AppIcon? = null,
+    subtle: Boolean = false,
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(12.dp)
     val bg = if (primary) Gold else Color.Transparent
-    val fg = if (primary) Navy else Gold
+    val fg = if (primary) Navy else if (subtle) TextMuted else Gold
     val fgColor = if (enabled) fg else fg.copy(alpha = 0.4f)
+    val fontSize = if (subtle) 13.sp else 14.sp
+    val fontWeight = if (subtle) FontWeight.SemiBold else FontWeight.Bold
+    // subtle = 테두리 없는 가벼운 텍스트 보조 버튼 (‘처음부터’·‘간편 체크 접기’용, v2.3)
+    val borderMod = if (subtle) Modifier else Modifier.border(BorderStroke(1.dp, if (primary) Gold else LineSoft), shape)
     Box(
         modifier = modifier
             .clip(shape)
             .background(bg)
-            .border(BorderStroke(1.dp, if (primary) Gold else LineSoft), shape)
+            .then(borderMod)
             .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 11.dp),
+            .padding(horizontal = 14.dp, vertical = if (subtle) 9.dp else 11.dp),
         contentAlignment = Alignment.Center
     ) {
         if (icon != null) {
@@ -461,8 +549,8 @@ fun ActionButton(
                 Text(
                     text = text,
                     color = fgColor,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = fontSize,
+                    fontWeight = fontWeight,
                     textAlign = TextAlign.Center,
                     maxLines = 2
                 )
@@ -471,8 +559,8 @@ fun ActionButton(
             Text(
                 text = text,
                 color = fgColor,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
                 textAlign = TextAlign.Center,
                 maxLines = 2
             )

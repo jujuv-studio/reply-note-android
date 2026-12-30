@@ -33,7 +33,12 @@ data class Counts(
     val master: Int = 0,
     val group: Int = 0,
     val season: Int = 0,
-    val total: Int = 0
+    /** 기본 문구 수(기존 120). */
+    val total: Int = 0,
+    /** 톤별 추가 문구 수(alternatives 개수, 3이면 톤별 4개). */
+    val alternativesPerTone: Int = 0,
+    /** 추가 문구까지 합친 전체 문구 수(기본 120 + 추가 360 = 480). */
+    val expanded: Int = 0
 )
 
 @Serializable
@@ -57,8 +62,15 @@ data class ReplyItem(
     val label: String = "",
     val tone: String = "",
     val tags: List<String> = emptyList(),
+    /** 대표 문구(기존 120문구 그대로). */
     val text: String = "",
-    val season: Boolean = false
+    val season: Boolean = false,
+    /**
+     * 같은 (관계·상황·톤)의 추가 선택지 3개 — 기본 text와 합쳐 톤별 4개 후보.
+     * 즐겨찾기 id는 엔진이 `"${id}#alt1"` 처럼 만들어 쓰고, itemById()가 다시 해석합니다.
+     * 기존 120문구만 있는 JSON(alternatives 키 없음)도 빈 목록으로 안전하게 읽힙니다.
+     */
+    val alternatives: List<String> = emptyList()
 )
 
 @Serializable

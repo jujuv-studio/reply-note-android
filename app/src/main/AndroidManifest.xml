@@ -45,6 +45,21 @@
         </activity>
 
         <!--
+            시즌 인사말 카드 이미지 공유용 FileProvider 1개 (v2.3).
+            · 권한(uses-permission) 추가 0 — cacheDir/shared_cards/card.png 한 장만 읽기 전용으로 엽니다.
+            · exported=false + grantUriPermissions=true 로 공유 시트에 연 URI 1회만 임시 읽기 권한을 줍니다.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!--
             [2단계 AI 키보드 IME 확장 포인트 · 1단계에서는 미등록]
             ime/ 모듈의 서비스는 아래처럼 BIND_INPUT_METHOD 권한만으로 등록하며,
             접근성 서비스는 2단계에서도 사용하지 않습니다.

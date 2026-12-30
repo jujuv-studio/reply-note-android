@@ -71,9 +71,43 @@ class ReplyEngine(
     private val categoryLabels: Map<String, Map<String, String>> =
         i18n.meta.categories.associate { it.id to it.labels }
 
+    /** 검색용 전체 선택지(기본 120 + 톤별 추가 문구 = 480). id 순서는 원본 items 순서 그대로. */
+    private val allOptions: List<ReplyItem> = data.items.flatMap { optionsOf(it) }
+
     fun toneLabel(toneId: String): String = toneLabels[toneId] ?: toneId
 
-    fun itemById(id: String): ReplyItem? = byId[id]
+    /**
+     * id로 문구를 찾습니다.
+     * · 기본 문구 id(`work_schedule_short`) → 원본 그대로
+     * · 추가 문구 id(`work_schedule_short#alt1`) → 대표 문구에 추가 문구 text를 입힌 사본을 돌려줍니다.
+     *   (저장함 SavedScreen은 itemById()만 쓰므로 즐겨찾기한 추가 문구도 그대로 표시됩니다)
+     */
+    fun itemById(id: String): ReplyItem? {
+        byId[id]?.let { return it }
+        val sep = id.indexOf(ALT_SEP)
+        if (sep <= 0) return null
+        val base = byId[id.substring(0, sep)] ?: return null
+        val n = id.substring(sep + ALT_SEP.length).toIntOrNull() ?: return null
+        val alt = base.alternatives.getOrNull(n - 1) ?: return null
+        return base.copy(id = id, text = alt)
+    }
+
+    /** 한 문구(대표 문구)와 같은 톤의 추가 문구 3개를 합쳐, 톤별 4개 선택지를 데이터 순서대로 돌려줍니다. */
+    fun optionsOf(item: ReplyItem): List<ReplyItem> {
+        if (item.alternatives.isEmpty()) return listOf(item)
+        return listOf(item) + item.alternatives.mapIndexed { index, alt ->
+            item.copy(id = altId(item.id, index + 1), text = alt)
+        }
+    }
+
+    /** (관계·상황·톤)의 후보 문구 4개(대표 문구 + 추가 문구 3개). */
+    fun candidates(rel: String, situation: String, tone: String): List<ReplyItem> {
+        val base = find(rel, situation, tone) ?: return emptyList()
+        return optionsOf(base)
+    }
+
+    /** 추가 문구의 안정적인 저장 id — 예: `love_daily_checkin_short#alt2`. (쉼표 없음: Prefs가 쉼표로 구분 저장) */
+    fun altId(baseId: String, number: Int): String = "$baseId$ALT_SEP$number"
 
     fun relLabel(relId: String): String = data.rels.firstOrNull { it.id == relId }?.label ?: relId
 
@@ -99,7 +133,7 @@ class ReplyEngine(
 
     /**
      * 답장 검색.
-     * - 일반 검색어: 상황 라벨·관계 라벨·문구·태그에 포함된 문구
+     * - 일반 검색어: 상황 라벨·관계 라벨·문구·태그에 포함된 문구(대표 문구 + 추가 문구 480개 전부)
      * - 초성만 입력(예: ㄱㅈ): 초성으로 변환해 검색 → 거절 문구
      */
     fun search(query: String, limit: Int = 40): List<ReplyItem> {
@@ -108,12 +142,12 @@ class ReplyEngine(
         val compact = rawQuery.replace(" ", "")
         val isChoseongQuery = compact.isNotEmpty() && compact.all { it in CHOSEONG_SET }
         if (isChoseongQuery) {
-            return data.items.filter { item ->
+            return allOptions.filter { item ->
                 choseong(haystack(item)).contains(compact)
             }.take(limit)
         }
         val ql = rawQuery.lowercase()
-        return data.items.filter { item ->
+        return allOptions.filter { item ->
             haystack(item).lowercase().contains(ql)
         }.take(limit)
     }
@@ -217,6 +251,9 @@ class ReplyEngine(
 
     companion object {
         const val BLANK = "[○○○]"
+
+        /** 추가 문구 저장 id 구분자 — 예: `work_schedule_short#alt1` (Prefs가 쉼표로 구분 저장하므로 쉼표·공백 사용 금지). */
+        const val ALT_SEP = "#alt"
 
         // 5개국어 오프라인 폴백 카테고리(순서 = reply_data_i18n.json meta.categories)
         const val CATEGORY_UNREAD = "unread_recovery"

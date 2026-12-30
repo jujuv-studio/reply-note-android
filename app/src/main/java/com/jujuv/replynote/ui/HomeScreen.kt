@@ -46,11 +46,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +68,7 @@ import com.jujuv.replynote.engine.DiagnosisResult
 import com.jujuv.replynote.engine.ReplyEngine
 import com.jujuv.replynote.i18n.UiStrings
 import com.jujuv.replynote.util.CaptureEncoder
+import com.jujuv.replynote.util.SfxPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -121,9 +124,12 @@ fun HomeScreen(
     onSaveDiag: (DiagRecord) -> Unit,
     onOpenFind: () -> Unit,
     isAiReplySaved: (String, String) -> Boolean,
-    onToggleAiSaved: (String, String) -> Unit
+    onToggleAiSaved: (String, String) -> Unit,
+    sfxEnabled: Boolean,
+    onToggleSfx: () -> Unit
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val rules = diagnosisEngine.rules
     val aiReady = aiProvider != null && aiProvider.isConfigured
@@ -156,6 +162,11 @@ fun HomeScreen(
             resultAnchorPx = -1
             resultGeneration += 1
             pendingScroll = true
+        }
+        if (aiChanged) {
+            // AI 분석 완료 — 맑은 2음 상승 차임 + 가벼운 미세 진동 (새 결과가 도착했을 때 한 번만)
+            SfxPlayer.playAiComplete(context)
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
 
@@ -299,7 +310,14 @@ fun HomeScreen(
             .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        AppHeader(t = t, langLabel = langLabel, onLanguageClick = onLanguageClick)
+        AppHeader(
+            t = t,
+            langLabel = langLabel,
+            onLanguageClick = onLanguageClick,
+            sfxEnabled = sfxEnabled,
+            sfxDesc = if (sfxEnabled) t.sfxMuteDesc else t.sfxUnmuteDesc,
+            onSfxToggle = onToggleSfx
+        )
 
         // 분석이 끝난 뒤에는 할 일을 안내하는 옛 배너가 결과 카드와 겹치지 않도록 숨깁니다.
         if (incomingNote.isNotBlank() && aiResult == null && offlineResult == null) {
@@ -417,7 +435,7 @@ fun HomeScreen(
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
         ActionButton(
             text = t.btnOffline,
             primary = hasInput && !aiReady,
@@ -469,9 +487,18 @@ fun HomeScreen(
         }
 
         // ── 4) 간편 체크 (접기/펼치기) ──
-        Spacer(Modifier.height(14.dp))
+        // v2.3: 오프라인 진단 버튼과 구분선·여백으로 영역을 나누고, 펼친 상태의 '접기'는 가벼운 텍스트 버튼으로 낮춥니다.
+        Spacer(Modifier.height(20.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(LineSoft)
+        )
+        Spacer(Modifier.height(12.dp))
         ActionButton(
             text = if (checkOpen) t.btnCheckOpen else t.btnCheck,
+            subtle = checkOpen,
             modifier = Modifier.fillMaxWidth()
         ) { checkOpen = !checkOpen }
 
@@ -521,17 +548,30 @@ fun HomeScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionButton(t.btnRecalc, modifier = Modifier.weight(1f)) { runOffline() }
-                ActionButton(t.btnReset, modifier = Modifier.weight(1f)) {
-                    onInputChange("")
-                    onCheckedChange(emptySet())
-                    onOfflineResult(null)
-                    onAiResult(null)
-                    aiError = ""
-                    lastRequest = null
-                }
+            Spacer(Modifier.height(12.dp))
+            // v2.3 위계 분리: '온도 재기' = 골드 Primary CTA 하나, '처음부터' = 가벼운 텍스트 보조 버튼
+            ActionButton(
+                text = t.btnRecalc,
+                primary = true,
+                modifier = Modifier.fillMaxWidth()
+            ) { runOffline() }
+            Spacer(Modifier.height(2.dp))
+            ActionButton(
+                text = t.btnReset,
+                subtle = true,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // 처음부터: 입력·체크·결과를 비우고 → 간편 체크 패널을 접고 → 화면 맨 위로 올라갑니다.
+                onInputChange("")
+                onCheckedChange(emptySet())
+                onOfflineResult(null)
+                onAiResult(null)
+                aiError = ""
+                lastRequest = null
+                pasteOpen = false
+                pendingScroll = false
+                checkOpen = false
+                scope.launch { scrollState.animateScrollTo(0) }
             }
         }
 

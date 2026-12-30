@@ -108,11 +108,26 @@ def main():
     check(not hits, "데이터 내 타사 상표·'내년' 표현 0건", f"금지 표현 발견: {hits}")
 
     # 8) 소스 원본과 동일 여부(로컬에 원본이 있을 때만)
+    #    v2.3 확장(120→480문구): 기존 120문구의 id·관계·상황·톤·라벨·태그·순서는 그대로 두고
+    #    alternatives 3개씩만 붙였는지 확인합니다. 문구 수정은 검수에서 확정한 1건만 허용.
     src = "/workspace/downloads/toss_reply_kit/ait-project/src/reply_data.json"
     if os.path.exists(src):
         with open(src, encoding="utf-8") as f:
-            same = f.read() == json.dumps(data, ensure_ascii=False, indent=2) or json.load(open(src, encoding="utf-8")) == data
-        check(same, "확정 reply_data.json 원본과 내용 동일", "원본 reply_data.json과 내용이 다름")
+            orig = json.load(f)
+        allowed_text_fix = {("love_daily_checkin_short", "오늘 하루도 고생 많았어. 밥은 챙겨 먹었어?")}
+        preserved = [x["id"] for x in orig["items"]] == [x["id"] for x in data["items"]]
+        for ox, nx in zip(orig["items"], data["items"]):
+            for fld in ("rel", "situation", "tone", "label", "relLabel", "tags", "season"):
+                if ox.get(fld) != nx.get(fld):
+                    preserved = False
+            if ox["text"] != nx["text"] and (ox["id"], nx["text"]) not in allowed_text_fix:
+                preserved = False
+        same_rest = all(orig.get(k) == data.get(k) for k in ("rels", "tones", "channels", "temperature", "principles", "readTips"))
+        alts_ok = all(len(x.get("alternatives", [])) == 3 and all(str(a).strip() for a in x["alternatives"])
+                      for x in data["items"])
+        check(preserved and same_rest and alts_ok and data["meta"]["counts"].get("expanded") == 480,
+              "확정 원본 120문구 보존 + alternatives 3개씩 확장(480문구) 확인",
+              "원본 reply_data.json과 내용이 다름")
 
     print("=== validate_data.py ===")
     for p in passes:
