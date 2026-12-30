@@ -341,7 +341,14 @@ fun AppHeader(
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(t.appName, color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                // v2.5 웜 크림 — 간판 제목은 연성체(YeonSung) + 먹색 잉크. 폰트가 없으면 기본 폰트로 자연 폴백.
+                Text(
+                    t.appName,
+                    color = TextMain,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Normal,
+                    fontFamily = YeonSungDisplay
+                )
                 Spacer(Modifier.height(2.dp))
                 Text(t.tagline, color = TextMuted, fontSize = 13.sp)
             }
@@ -362,7 +369,7 @@ fun AppHeader(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Pill(t.pillOnDevice, bg = Color(0xFF13261F), fg = Mint)
+            Pill(t.pillOnDevice, bg = SageTint, fg = Mint)
             Pill(t.pillZeroPerm, bg = GoldDim, fg = Cream)
         }
     }
@@ -519,24 +526,19 @@ fun ActionButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: AppIcon? = null,
-    subtle: Boolean = false,
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(12.dp)
     val bg = if (primary) Gold else Color.Transparent
-    val fg = if (primary) Navy else if (subtle) TextMuted else Gold
+    val fg = if (primary) Navy else Gold
     val fgColor = if (enabled) fg else fg.copy(alpha = 0.4f)
-    val fontSize = if (subtle) 13.sp else 14.sp
-    val fontWeight = if (subtle) FontWeight.SemiBold else FontWeight.Bold
-    // subtle = 테두리 없는 가벼운 텍스트 보조 버튼 (‘처음부터’·‘간편 체크 접기’용, v2.3)
-    val borderMod = if (subtle) Modifier else Modifier.border(BorderStroke(1.dp, if (primary) Gold else LineSoft), shape)
     Box(
         modifier = modifier
             .clip(shape)
             .background(bg)
-            .then(borderMod)
+            .border(BorderStroke(1.dp, if (primary) Gold else LineSoft), shape)
             .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 14.dp, vertical = if (subtle) 9.dp else 11.dp),
+            .padding(horizontal = 14.dp, vertical = 11.dp),
         contentAlignment = Alignment.Center
     ) {
         if (icon != null) {
@@ -549,8 +551,8 @@ fun ActionButton(
                 Text(
                     text = text,
                     color = fgColor,
-                    fontSize = fontSize,
-                    fontWeight = fontWeight,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     maxLines = 2
                 )
@@ -559,8 +561,8 @@ fun ActionButton(
             Text(
                 text = text,
                 color = fgColor,
-                fontSize = fontSize,
-                fontWeight = fontWeight,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 maxLines = 2
             )
@@ -608,7 +610,7 @@ fun BigActionButton(
             Spacer(Modifier.height(5.dp))
             Text(
                 text = subtitle,
-                color = if (primary) Color(0xFF3A2E12) else TextMuted,
+                color = if (primary) Color(0xFFF6E9E1) else TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
                 textAlign = TextAlign.Center

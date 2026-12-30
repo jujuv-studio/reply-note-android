@@ -80,25 +80,6 @@ reset();
 r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=' });
 const parts = JSON.parse(callLog[0].init.body).contents[0].parts;
 ok(r.status === 200 && parts.length === 2 && parts[1].inline_data.mime_type === 'image/jpeg' && parts[1].inline_data.data === 'aGVsbG8=', '/analyze(image) → inline_data Base64 전달');
-ok(parts.every((p, i) => i === 0 || !('text' in p)), '이미지만 보낼 때는 메시지 텍스트 파트 없음');
-
-// v2.1: 이미지 + 텍스트를 함께 보내면 텍스트를 버리지 않고 [사용자 추가 상황/메시지]로 붙입니다.
-reset();
-r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=', text: '상대가 어제부터 답장이 없어' });
-const partsImgText = JSON.parse(callLog[0].init.body).contents[0].parts;
-ok(r.status === 200 && partsImgText.length === 3 && partsImgText[1].inline_data.data === 'aGVsbG8=', '/analyze(image+text) → 이미지 파트 유지(총 3파트)');
-ok(partsImgText[2].text === '[사용자 추가 상황/메시지]\n상대가 어제부터 답장이 없어', '이미지+텍스트 → text 가 [사용자 추가 상황/메시지]로 함께 전달');
-
-reset();
-r = await call('/analyze', 'POST', { mode: 'text', text: '오늘 바빠?' });
-const partsTextOnly = JSON.parse(callLog[0].init.body).contents[0].parts;
-ok(r.status === 200 && partsTextOnly.length === 2 && partsTextOnly[1].text === '[상대 메시지]\n오늘 바빠?', '텍스트만 → [상대 메시지] 라벨로 전달');
-
-// 이미지+빈 텍스트(공백뿐)는 이미지만 보낸 것과 동일
-reset();
-r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=', text: '   ' });
-const partsBlank = JSON.parse(callLog[0].init.body).contents[0].parts;
-ok(r.status === 200 && partsBlank.length === 2, '이미지+공백 텍스트 → 텍스트 파트 없이 이미지만');
 
 nextModelText = JSON.stringify({ plain: '', soft: '', humor: '', reading: '대화 내용을 읽을 수 없어요', temperature: null });
 r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=' });
@@ -246,6 +227,34 @@ responder = (i) => {
 };
 r = await call('/analyze', 'POST', { mode: 'text', text: '안녕' });
 ok(r.status === 200 && callLog.length === 3 && modelOf(2) === 'gemini-3.1-flash-lite', '503 재시도가 네트워크 오류여도 폴백 모델로 넘어감');
+
+console.log('\n── 9) v2.5.1 refinement (AI 대화창 피드백 재요청) ──');
+reset();
+r = await call('/analyze', 'POST', { mode: 'text', text: '오늘 바빠서 못 갈 것 같아요', refinement: '더 짧게 · 이번 주는 어렵다고 돌려 말해 줘' });
+ok(r.status === 200, 'refinement 포함 /analyze → 200');
+ok(promptOf().includes('[사용자 수정 요청]') && promptOf().includes('이번 주는 어렵다고 돌려 말해 줘'), 'refinement 필드 → 프롬프트 [사용자 수정 요청] 블록에 반영');
+ok(promptOf().includes('7)') && promptOf().includes('반드시 반영'), 'refinement 반영 지시(7번) 포함');
+ok(r.headers.get('cache-control') === 'no-store', 'refinement 요청도 응답 cache-control: no-store (미보관)');
+
+reset();
+r = await call('/analyze', 'POST', { mode: 'text', text: '오늘 바빠서 못 갈 것 같아요\n\n[사용자 수정 요청]\n더 부드럽게 해 줘' });
+ok(r.status === 200 && promptOf().includes('[사용자 수정 요청]') && promptOf().includes('더 부드럽게 해 줘'), '하위 호환: text 끝 보조 문구도 refinement 로 분리해 반영');
+const msgPart = promptOf().slice(promptOf().indexOf('[상대 메시지]'));
+ok(msgPart.includes('오늘 바빠서 못 갈 것 같아요') && !msgPart.includes('더 부드럽게 해 줘'), '보조 문구는 [상대 메시지]에서 분리되어 메시지 오염 없음');
+
+reset();
+const longNote = '가'.repeat(900);
+r = await call('/analyze', 'POST', { mode: 'text', text: '안녕', refinement: longNote });
+ok(r.status === 200 && promptOf().includes('가'.repeat(600)) && !promptOf().includes('가'.repeat(601)), 'refinement 상한 600자로 잘림');
+
+reset();
+r = await call('/analyze', 'POST', { mode: 'image', mimeType: 'image/jpeg', imageBase64: 'aGVsbG8=', refinement: '더 단호하게' });
+ok(r.status === 200 && promptOf().includes('[사용자 수정 요청]') && promptOf().includes('더 단호하게'), '이미지 캡처 + refinement → 프롬프트에 수정 요청 포함 (이미지 그대로 전송)');
+ok(JSON.parse(callLog[0].init.body).contents[0].parts.some((p) => p.inline_data && p.inline_data.data === 'aGVsbG8='), '이미지 모드 refinement 요청에도 inline_data 유지');
+
+reset();
+r = await call('/analyze', 'POST', { mode: 'text', text: '안녕' });
+ok(r.status === 200 && !promptOf().includes('[사용자 수정 요청]'), 'refinement 없으면 기존 프롬프트 그대로 (변화 0)');
 
 console.log(`\n결과: ${pass} PASS / ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

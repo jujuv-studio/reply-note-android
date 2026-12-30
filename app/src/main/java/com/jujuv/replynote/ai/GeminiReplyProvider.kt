@@ -23,10 +23,13 @@ import java.net.URL
  *  - 요청 본문의 lang(12개국어 코드)은 지금 화면 언어이며, 워커가 그 언어로 요약·답장 3안·추천 이유를 생성합니다.
  *
  * 엔드포인트 계약(worker.js 와 1:1):
- *   POST {base}/analyze  { mode:"image"|"text", mimeType, imageBase64, text, lang }
+ *   POST {base}/analyze  { mode:"image"|"text", mimeType, imageBase64, text, lang, refinement? }
  *        → 200 { plain, soft, humor, reading, temperature, source:"ai" }
  *   POST {base}/reply    { relation, situation, incomingText, lang }
  *        → 200 { plain, soft, humor, source:"ai" }
+ *
+ * v2.5.1 — `refinement` (선택, 1필드): 'AI 대화창'에서 보낸 칩/한 줄 피드백(예: "더 짧게 · 이번 주는
+ *   어렵다고 돌려 말해 줘"). 있으면 같은 캡처/원문으로 답장 3톤을 다시 씁니다. 서버는 저장하지 않습니다.
  */
 class GeminiReplyProvider(
     private val baseUrl: String = BuildConfig.AI_PROXY_BASE_URL,
@@ -59,16 +62,42 @@ class GeminiReplyProvider(
         imageBase64: String?,
         mimeType: String?,
         text: String?
+    ): AiAnalysis? = analyzeCapture(imageBase64, mimeType, text, null)
+
+    /**
+     * v2.5.1 — [refinementNote] 를 함께 보내면 'AI 대화창'의 피드백을 반영한 답장을 다시 받습니다.
+     *  · 요청 본문에 `refinement` 필드 1개를 추가로 보냅니다 (새 worker.js 가 그대로 읽음).
+     *  · 하위 호환: 기존 Worker(refinement 미지원)에서도 텍스트 모드는 반영되도록 text 끝에
+     *    `[사용자 수정 요청]` 보조 문구를 덧붙여 보냅니다. (이미지 캡처 모드는 worker.js 재배포 필요 — README 참고)
+     */
+    suspend fun analyzeCapture(
+        imageBase64: String?,
+        mimeType: String?,
+        text: String?,
+        refinementNote: String?
     ): AiAnalysis? {
         if (!isConfigured) return null
-        if (imageBase64.isNullOrBlank() && text.isNullOrBlank()) return null
+        val note = refinementNote?.trim().orEmpty().take(300)
+        if (imageBase64.isNullOrBlank() && text.isNullOrBlank() && note.isBlank()) return null
         val payload = JSONObject().apply {
             put("mode", if (!imageBase64.isNullOrBlank()) "image" else "text")
             if (!imageBase64.isNullOrBlank()) {
                 put("imageBase64", imageBase64)
                 put("mimeType", mimeType ?: "image/jpeg")
             }
-            if (!text.isNullOrBlank()) put("text", text)
+            val baseText = text.orEmpty().trim()
+            if (baseText.isNotBlank() || note.isNotBlank()) {
+                // 하위 호환 보조 문구: 기존 Worker 는 text 를 그대로 프롬프트에 넣으므로 수정 요청이 그대로 전달됩니다.
+                put(
+                    "text",
+                    when {
+                        note.isBlank() -> baseText
+                        baseText.isBlank() -> "[사용자 수정 요청]\n$note"
+                        else -> "$baseText\n\n[사용자 수정 요청]\n$note"
+                    }
+                )
+            }
+            if (note.isNotBlank()) put("refinement", note)
             put("lang", langProvider())
         }
         val obj = postJson("/analyze", payload) ?: return null

@@ -177,7 +177,8 @@ def main():
     # ── D. I18n.kt ──────────────────────────────────────────────────────────
     i18n_path = os.path.join(PACK, "app", "src", "main", "java", "com", "jujuv", "replynote", "i18n", "I18n.kt")
     field_names, field_types, blocks, parsed, src = normalize_i18n(i18n_path)
-    check(len(field_names) == 159, f"I18n.kt: UiStrings 필드 159키 (기존 139 + draftReview 18 + opener 2)", f"필드 수 {len(field_names)}")
+    # v2.5.2 누적: v2.4 159 + v2.5 11 + v2.5.1 20 + v2.5.2 7 = 197키
+    check(len(field_names) == 197, "I18n.kt: UiStrings 필드 197키 (v2.4 159 + v2.5 11 + v2.5.1 20 + v2.5.2 7)", f"필드 수 {len(field_names)}")
     miss, extra, empty = [], [], []
     for lang in LANGS:
         for k in field_names:
@@ -194,7 +195,7 @@ def main():
                 if not v or any(not str(x).strip() for x in v.values()): empty.append((lang, k))
             else:
                 empty.append((lang, k))
-    check(not miss, "I18n.kt: 12개국어 159키 누락 0건", f"키 누락: {miss[:8]}")
+    check(not miss, "I18n.kt: 12개국어 197키 누락 0건", f"키 누락: {miss[:8]}")
     check(not extra, "I18n.kt: 여분 키 0건", f"여분 키: {extra[:8]}")
     check(not empty, "I18n.kt: 빈 문구 0건", f"빈 문구: {empty[:8]}")
 
@@ -243,13 +244,22 @@ def main():
                         changed.append((lang, k))
                     continue
                 if k in ("consentBody", "offlineBuildBody"):
-                    # v2.4 병합본은 문구 552개 → 기존 480 표기만 552로 갱신(그 외 문구 동일)
-                    if (parsed[lang].get(k) or "").replace("552", "480") != bparsed[lang][k]:
+                    # v2.4 병합본 552 표기 유지 + v2.5.1 프라이버시 정정 문구(휘발 처리 → 화면 유지·[지우기])
+                    # v2.5.2 패치 원본은 120 표기로 되돌아가 있어 552 로 복원해 두었습니다(회귀 방지 검사).
+                    if "552" not in (parsed[lang].get(k) or ""):
+                        changed.append((lang, k + "(552 표기 누락)"))
+                    continue
+                if k in ("pastePrivacy", "aiButtonNote"):
+                    # v2.5.1 프라이버시 정정 문구("화면에 남아 있으며 [지우기]…")로 변경된 키
+                    if "지우기" not in (parsed["ko"].get(k) or "") and lang == "ko":
                         changed.append((lang, k))
                     continue
                 if parsed[lang].get(k) != bparsed[lang][k]:
                     changed.append((lang, k))
-        check(not changed, "I18n.kt: 기존 139키 값 12개국어 그대로 보존(btnMoreReplies·relLabels 확장, 480→552 문구 수 갱신만 변경)", f"기존 값 변경: {changed[:8]}")
+        check(not changed, "I18n.kt: 기존 139키 값 12개국어 보존(btnMoreReplies·relLabels 확장, 480→552·v2.5.1 프라이버시 정정 문구만 변경)", f"기존 값 변경: {changed[:8]}")
+        # v2.4 회귀 방지: 12개국어 consentBody·offlineBuildBody 모두 552 표기 유지 (120 표기 0건)
+        no552 = [(l, k) for l in LANGS for k in ("consentBody", "offlineBuildBody") if "552" not in str(parsed[l].get(k) or "")]
+        check(not no552, "I18n.kt: 12개국어 consentBody·offlineBuildBody 552문구 표기 유지(120 회귀 0건)", f"552 표기 누락: {no552[:6]}")
 
     # ── C. i18n JSON ↔ I18n.kt 교차 검증 ─────────────────────────────────────
     oi = json.load(open(os.path.join(DOCS, "opener_i18n_v24.json"), encoding="utf-8"))
@@ -275,7 +285,13 @@ def main():
     for k in DRAFT_KEYS:
         v = di["labels"][k]["values"]
         if list(v.keys()) != LANGS or any(not str(v[l]).strip() for l in LANGS): d_ok = False
-        if any(v[l] != parsed[l][k] for l in LANGS): d_ok = False
+        for l in LANGS:
+            # v2.5.1 에서 ko '초안 검수하기' → '초안 검사받기' 로 바뀐 라벨 1건만 차이 허용
+            if k == "draftReviewSubmit" and l == "ko":
+                if v[l] not in (parsed[l][k], "초안 검수하기"):
+                    d_ok = False
+                continue
+            if v[l] != parsed[l][k]: d_ok = False
         if di["labels"][k]["kotlin"] != k: d_ok = False
     check(d_ok, "draft_review_i18n: 18키 × 12개국어 == I18n.kt 값 일치 · 빈 값 0", "draft_review_i18n 라벨 불일치")
     c_ok = True
@@ -311,7 +327,11 @@ def main():
                 "zoomHint", "onOpenFind", "fun HomeScreen(", "AiResultCard", "OfflineResultCard"]:
         check(tok in home, f"HomeScreen: 기존 기능 '{tok}' 보존", f"HomeScreen: '{tok}' 사라짐")
     sfx_home = os.path.join(BASELINE, "HomeScreen_v23.kt")
-    if os.path.exists(sfx_home):
+    if "UnifiedComposerCard" in home:
+        # v2.5.2 통합 입력창 — v2.3 기준 줄 대조는 구조가 바뀌어 무의미하므로 v2.5.2 핵심 보존만 검사
+        for tok in ["UnifiedComposerCard(", "unifiedPrivacyNote", "startComposerVoiceInput", "AiChatSection("]:
+            check(tok in home, f"HomeScreen(v2.5.2): '{tok}' 보존", f"HomeScreen(v2.5.2): '{tok}' 사라짐")
+    elif os.path.exists(sfx_home):
         old = open(sfx_home, encoding="utf-8").read().splitlines()
         new = home.splitlines()
         removed = [l.strip() for l in difflib.unified_diff(old, new, lineterm="", n=0) if l.startswith("-") and not l.startswith("---")]

@@ -5,10 +5,15 @@
  * └ Cloudflare 시크릿으로만 보관:  wrangler secret put GEMINI_API_KEY
  *
  * 앱 엔드포인트 (앱의 GeminiReplyProvider.kt 와 1:1 계약)
- *   POST /analyze  { mode:"image"|"text", mimeType?, imageBase64?, text?, lang? }
+ *   POST /analyze  { mode:"image"|"text", mimeType?, imageBase64?, text?, lang?, refinement? }
  *        → 200 { plain, soft, humor, reading, temperature, source:"ai" }
  *   POST /reply    { relation, situation, incomingText, lang? }
  *        → 200 { plain, soft, humor, source:"ai" }
+ *
+ * refinement (v2.5.1, 선택): 'AI 대화창'에서 보낸 수정 요청 1필드(예: "더 짧게 · 이번 주는 어렵다고 돌려 말해 줘").
+ *   · 있으면 같은 캡처/원문으로 답장 3톤을 다시 씁니다. 프롬프트에 [사용자 수정 요청] 블록으로 넣습니다.
+ *   · 하위 호환: 앱이 text 끝에 "\n\n[사용자 수정 요청]\n..." 보조 문구로 붙여 보내도 여기서 분리해 refinement 로 다룹니다.
+ *   · 서버는 이 값도 저장·로그하지 않고 응답 직후 버립니다(cache-control: no-store).
  *
  * lang (선택): 12개국어 코드 중 하나 — ko(기본) · en · ja · zh-CN · zh-TW · vi · th · id · es · fr · de · pt
  *   · 값이 없거나 비면 ko (기존 한국어 앱과 호환)
@@ -37,6 +42,8 @@ export const FALLBACK_LANG = 'en';
 export const SUPPORTED_LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'th', 'id', 'es', 'fr', 'de', 'pt'];
 const MAX_IMAGE_B64_CHARS = 8_000_000; // 대략 6MB 원본 이하 (앱은 1600px JPEG로 줄여 보냄)
 const MAX_TEXT_CHARS = 4_000;
+export const MAX_REFINEMENT_CHARS = 600; // v2.5.1 AI 대화창 수정 요청 상한 (앱은 300자 이하로 보냄)
+const REFINEMENT_MARKER = '\n\n[사용자 수정 요청]\n'; // 하위 호환: 앱이 text 끝에 붙여 보내는 표식
 // 503 재시도 백오프: 0.8~1.5초 (800~1499ms)
 const BACKOFF_MIN_MS = 800;
 const BACKOFF_MAX_MS = 1500;
@@ -245,31 +252,44 @@ function buildRequest(path, body) {
 
   // /analyze
   const mode = body.mode === 'image' ? 'image' : 'text';
-  const text = str(body.text).slice(0, MAX_TEXT_CHARS);
+  let text = str(body.text);
+  let refinement = str(body.refinement).slice(0, MAX_REFINEMENT_CHARS);
+  // 하위 호환: 앱이 text 끝에 붙여 보낸 '[사용자 수정 요청]' 보조 문구는 상대 메시지와 분리해 refinement 로 다룹니다.
+  const markerAt = text.lastIndexOf(REFINEMENT_MARKER);
+  if (markerAt >= 0) {
+    const tail = text.slice(markerAt + REFINEMENT_MARKER.length).trim();
+    if (!refinement && tail) refinement = tail.slice(0, MAX_REFINEMENT_CHARS);
+    text = text.slice(0, markerAt);
+  }
+  text = text.slice(0, MAX_TEXT_CHARS);
   const parts = [];
-  const prompt = [
+  const promptLines = [
     '너는 대화 답장 코치다. 첨부된 대화 캡처 이미지(또는 아래 텍스트)를 읽고 답한다.',
-    '1) 이미지 속에서 상대방이 보낸 마지막 메시지(들)를 읽어라. 여러 화자가 보이면 상대(왼쪽 말풍선·상대 이름)의 마지막 메시지를 기준으로 삼는다. 텍스트가 함께 붙어 있으면([상대 메시지] 또는 [사용자 추가 상황/메시지]) 그 내용도 함께 반영한다.',
+    '1) 이미지 속에서 상대방이 보낸 마지막 메시지(들)를 읽어라. 여러 화자가 보이면 상대(왼쪽 말풍선·상대 이름)의 마지막 메시지를 기준으로 삼는다.',
     '2) 관계(직장·썸·연인·친구·가족·단톡방 등)를 대화 분위기로 추정하되, 사람 이름·회사명 같은 개인 식별 정보는 추측하지 않는다.',
     '3) 답장을 담백(plain)·부드럽게(soft)·유머(humor) 3톤으로 각각 1개씩, 각 1~2문장으로 써라.',
     '4) reading: 대화 분위기와 상대 의도, 그리고 그렇게 본 추천 이유를 1~2문장으로 부드럽게 해석(단정 금지). temperature: 0~100 정수로 대화 온도 추정(애매하면 50).',
     `5) 이미지에서 대화 글자를 읽을 수 없으면 plain/soft/humor를 빈 문자열로 두고 reading에 "${UNREADABLE_TEXT[lang]}"라고만 써라.`,
-    `6) ${langRule}`,
-    '반드시 JSON 객체만 출력: {"plain":"...","soft":"...","humor":"...","reading":"...","temperature":0}'
-  ].join('\n');
+    `6) ${langRule}`
+  ];
+  if (refinement) {
+    promptLines.push('7) 아래 [사용자 수정 요청]은 사용자가 이전 답장을 보고 남긴 피드백이다. 같은 대화에 대한 답장 3톤을 다시 쓰되, 이 요청을 반드시 반영하고 요청하지 않은 부분은 유지하라.');
+    promptLines.push('');
+    promptLines.push('[사용자 수정 요청]');
+    promptLines.push(refinement);
+  }
+  promptLines.push('반드시 JSON 객체만 출력: {"plain":"...","soft":"...","humor":"...","reading":"...","temperature":0}');
+  const prompt = promptLines.join('\n');
   parts.push({ text: prompt });
-  const rawImage = mode === 'image' ? str(body.imageBase64) : '';
-  const hasImage = !!rawImage;
-  if (hasImage) {
-    const b64 = rawImage.replace(/\s+/g, '');
+  if (mode === 'image' && str(body.imageBase64)) {
+    const b64 = str(body.imageBase64).replace(/\s+/g, '');
     if (b64.length > MAX_IMAGE_B64_CHARS) return { error: 'image_too_large', status: 413 };
     parts.push({ inline_data: { mime_type: sanitizeMime(body.mimeType), data: b64 } });
+  } else if (text) {
+    parts.push({ text: '[상대 메시지]\n' + text });
+  } else if (!refinement) {
+    return { error: 'empty_input', status: 400 };
   }
-  // 이미지에 붙은 텍스트도 버리지 않고 함께 보냅니다(이미지가 있으면 '사용자 추가 상황/메시지', 텍스트만 있으면 '상대 메시지').
-  if (text) {
-    parts.push({ text: (hasImage ? '[사용자 추가 상황/메시지]\n' : '[상대 메시지]\n') + text });
-  }
-  if (!hasImage && !text) return { error: 'empty_input', status: 400 };
   return { payload: { contents: [{ role: 'user', parts }], generationConfig: geminiConfig() }, lang };
 }
 

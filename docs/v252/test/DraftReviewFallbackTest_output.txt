@@ -1,0 +1,314 @@
+=== v2.5 DraftReviewFallback 실전 예시 검증 ===
+
+[명세1 내일 시간 돼?] relation=opener
+  초안 : 내일 시간 돼?
+  판정 : ok | burden=2(low) | ghost=low(32) | reasons=[all_ok] | code=all_ok
+  코멘트: 부담 없이 읽히는 초안이에요. 그대로 보내도 괜찮아요.
+  담백 : 내일 시간 돼요?
+  부드 : 안녕하세요! 내일 시간 돼요? 바쁘시면 편하실 때 답 주세요.
+  유머 : 내일 시간 돼요? 답장은 편하실 때 주셔도 돼요. 저는 느긋하게 기다리는 편이에요.
+  [PASS] 명세1 내일 시간 돼?: verdict=ok
+  [PASS] 명세1 내일 시간 돼?: burden=2
+  [PASS] 명세1 내일 시간 돼?: burdenLevel 일치
+  [PASS] 명세1 내일 시간 돼?: ghostRisk=low
+  [PASS] 명세1 내일 시간 돼?: ghostScore=32
+  [PASS] 명세1 내일 시간 돼?: reasons=[all_ok]
+  [PASS] 명세1 내일 시간 돼?: 3톤 모두 비어 있지 않음
+  [PASS] 명세1 내일 시간 돼?: 3톤이 서로 다름
+  [PASS] 명세1 내일 시간 돼?: 수정안에 ??/!! 없음
+  [PASS] 명세1 내일 시간 돼?: 수정안에 재촉 표현 없음
+  [PASS] 명세1 내일 시간 돼?: 공백·문장부호 정리
+  [PASS] 명세1 내일 시간 돼?: 한 줄 코멘트 있음
+  [PASS] 명세1 내일 시간 돼?: source=offline · mode=review_draft
+
+[명세2 왜 답장 안 해? 바빠?] relation=friend
+  초안 : 왜 답장 안 해? 바빠?
+  판정 : risky | burden=3(mid) | ghost=high(62) | reasons=[pushy] | code=pushy
+  코멘트: 재촉하는 듯한 표현이 있어요. 상대가 편할 때 답할 수 있게 여지를 남겨 주세요.
+  담백 : 바쁜가 봐?
+  부드 : 안녕, 바쁜가 봐? 시간 될 때 답 주면 돼.
+  유머 : 바쁜가 봐? 시간 될 때 답 주면 돼. 나는 기다리는 거 잘해.
+  [PASS] 명세2 왜 답장 안 해? 바빠?: verdict=risky
+  [PASS] 명세2 왜 답장 안 해? 바빠?: burden=3
+  [PASS] 명세2 왜 답장 안 해? 바빠?: burdenLevel 일치
+  [PASS] 명세2 왜 답장 안 해? 바빠?: ghostRisk=high
+  [PASS] 명세2 왜 답장 안 해? 바빠?: ghostScore=62
+  [PASS] 명세2 왜 답장 안 해? 바빠?: reasons=[pushy]
+  [PASS] 명세2 왜 답장 안 해? 바빠?: 3톤 모두 비어 있지 않음
+  [PASS] 명세2 왜 답장 안 해? 바빠?: 3톤이 서로 다름
+  [PASS] 명세2 왜 답장 안 해? 바빠?: 수정안에 ??/!! 없음
+  [PASS] 명세2 왜 답장 안 해? 바빠?: 수정안에 재촉 표현 없음
+  [PASS] 명세2 왜 답장 안 해? 바빠?: 공백·문장부호 정리
+  [PASS] 명세2 왜 답장 안 해? 바빠?: 한 줄 코멘트 있음
+  [PASS] 명세2 왜 답장 안 해? 바빠?: source=offline · mode=review_draft
+
+[명세3 긴 격식 초안] relation=opener
+  초안 : 안녕하세요. 어제 모임 관련해서 연락드립니다. 혹시 이번 주 금요일 저녁에 시간 괜찮으실까요? 가능하시면 알려주세요.
+  판정 : dry | burden=2(low) | ghost=mid(41) | reasons=[too_long] | code=too_long
+  코멘트: 조금 길어서 부담을 줄 수 있어요. 핵심만 남기고 짧게 줄여 보세요.
+  담백 : 안녕하세요. 어제 모임 관련해서 연락드립니다.
+  부드 : 안녕하세요. 어제 모임 관련해서 연락드립니다. 바쁘시면 편하실 때 답 주세요.
+  유머 : 안녕하세요. 어제 모임 관련해서 연락드립니다. 답장은 편하실 때 주셔도 돼요. 저는 느긋하게 기다리는 편이에요.
+  [PASS] 명세3 긴 격식 초안: verdict=dry
+  [PASS] 명세3 긴 격식 초안: burden=2
+  [PASS] 명세3 긴 격식 초안: burdenLevel 일치
+  [PASS] 명세3 긴 격식 초안: ghostRisk=mid
+  [PASS] 명세3 긴 격식 초안: ghostScore=41
+  [PASS] 명세3 긴 격식 초안: reasons=[too_long]
+  [PASS] 명세3 긴 격식 초안: 3톤 모두 비어 있지 않음
+  [PASS] 명세3 긴 격식 초안: 3톤이 서로 다름
+  [PASS] 명세3 긴 격식 초안: 수정안에 ??/!! 없음
+  [PASS] 명세3 긴 격식 초안: 수정안에 재촉 표현 없음
+  [PASS] 명세3 긴 격식 초안: 공백·문장부호 정리
+  [PASS] 명세3 긴 격식 초안: 한 줄 코멘트 있음
+  [PASS] 명세3 긴 격식 초안: source=offline · mode=review_draft
+
+[명세4 안녕하세요! 나 내일 갈게] relation=friend
+  초안 : 안녕하세요! 나 내일 갈게
+  판정 : dry | burden=2(low) | ghost=low(33) | reasons=[mixed_speech, no_hook] | code=mixed_speech
+  코멘트: 존댓말과 반말이 섞여 있어요. 한 가지 말투로 맞춰 보세요.
+  담백 : 안녕, 나 내일 갈게
+  부드 : 안녕, 나 내일 갈게. 시간 될 때 답 주면 돼.
+  유머 : 안녕, 나 내일 갈게. 시간 될 때 답 주면 돼. 나는 기다리는 거 잘해.
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: verdict=dry
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: burden=2
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: burdenLevel 일치
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: ghostRisk=low
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: ghostScore=33
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: reasons=[mixed_speech, no_hook]
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: 3톤 모두 비어 있지 않음
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: 3톤이 서로 다름
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: 수정안에 ??/!! 없음
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: 수정안에 재촉 표현 없음
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: 공백·문장부호 정리
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: 한 줄 코멘트 있음
+  [PASS] 명세4 안녕하세요! 나 내일 갈게: source=offline · mode=review_draft
+
+[명세5 배려 있는 선톡] relation=opener
+  초안 : 안녕하세요! 혹시 이번 주말에 시간 괜찮으세요? 편하실 때 답 주세요.
+  판정 : ok | burden=1(low) | ghost=low(21) | reasons=[all_ok] | code=all_ok
+  코멘트: 부담 없이 읽히는 초안이에요. 그대로 보내도 괜찮아요.
+  담백 : 안녕하세요! 혹시 이번 주말에 시간 괜찮으세요?
+  부드 : 안녕하세요! 혹시 이번 주말에 시간 괜찮으세요? 바쁘시면 편하실 때 답 주세요.
+  유머 : 안녕하세요! 혹시 이번 주말에 시간 괜찮으세요? 답장은 편하실 때 주셔도 돼요. 저는 느긋하게 기다리는 편이에요.
+  [PASS] 명세5 배려 있는 선톡: verdict=ok
+  [PASS] 명세5 배려 있는 선톡: burden=1
+  [PASS] 명세5 배려 있는 선톡: burdenLevel 일치
+  [PASS] 명세5 배려 있는 선톡: ghostRisk=low
+  [PASS] 명세5 배려 있는 선톡: ghostScore=21
+  [PASS] 명세5 배려 있는 선톡: reasons=[all_ok]
+  [PASS] 명세5 배려 있는 선톡: 3톤 모두 비어 있지 않음
+  [PASS] 명세5 배려 있는 선톡: 3톤이 서로 다름
+  [PASS] 명세5 배려 있는 선톡: 수정안에 ??/!! 없음
+  [PASS] 명세5 배려 있는 선톡: 수정안에 재촉 표현 없음
+  [PASS] 명세5 배려 있는 선톡: 공백·문장부호 정리
+  [PASS] 명세5 배려 있는 선톡: 한 줄 코멘트 있음
+  [PASS] 명세5 배려 있는 선톡: source=offline · mode=review_draft
+
+[명세6 그냥 연락해봐] relation=friend
+  초안 : 그냥 연락해봐
+  판정 : dry | burden=2(low) | ghost=low(30) | reasons=[no_hook] | code=no_hook
+  코멘트: 답하기 쉬운 여지가 적어요. 가벼운 질문이나 선택지를 하나 얹어 보세요.
+  담백 : 그냥 연락해봐
+  부드 : 안녕, 그냥 연락해봐. 시간 될 때 답 주면 돼.
+  유머 : 그냥 연락해봐. 시간 될 때 답 주면 돼. 나는 기다리는 거 잘해.
+  [PASS] 명세6 그냥 연락해봐: verdict=dry
+  [PASS] 명세6 그냥 연락해봐: burden=2
+  [PASS] 명세6 그냥 연락해봐: burdenLevel 일치
+  [PASS] 명세6 그냥 연락해봐: ghostRisk=low
+  [PASS] 명세6 그냥 연락해봐: ghostScore=30
+  [PASS] 명세6 그냥 연락해봐: reasons=[no_hook]
+  [PASS] 명세6 그냥 연락해봐: 3톤 모두 비어 있지 않음
+  [PASS] 명세6 그냥 연락해봐: 3톤이 서로 다름
+  [PASS] 명세6 그냥 연락해봐: 수정안에 ??/!! 없음
+  [PASS] 명세6 그냥 연락해봐: 수정안에 재촉 표현 없음
+  [PASS] 명세6 그냥 연락해봐: 공백·문장부호 정리
+  [PASS] 명세6 그냥 연락해봐: 한 줄 코멘트 있음
+  [PASS] 명세6 그냥 연락해봐: source=offline · mode=review_draft
+
+[친구 약속] relation=friend
+  초안 : 내일 저녁에 시간 돼? 같이 밥 먹자!
+  판정 : ok | burden=2(low) | ghost=low(32) | reasons=[all_ok] | code=all_ok
+  코멘트: 부담 없이 읽히는 초안이에요. 그대로 보내도 괜찮아요.
+  담백 : 내일 저녁에 시간 돼? 같이 밥 먹자!
+  부드 : 안녕, 내일 저녁에 시간 돼? 같이 밥 먹자! 시간 될 때 답 주면 돼.
+  유머 : 내일 저녁에 시간 돼? 같이 밥 먹자! 시간 될 때 답 주면 돼. 나는 기다리는 거 잘해.
+  [PASS] 친구 약속: verdict=ok
+  [PASS] 친구 약속: burden=2
+  [PASS] 친구 약속: burdenLevel 일치
+  [PASS] 친구 약속: ghostRisk=low
+  [PASS] 친구 약속: ghostScore 범위(0~100)=32
+  [PASS] 친구 약속: reasons=[all_ok]
+  [PASS] 친구 약속: 3톤 모두 비어 있지 않음
+  [PASS] 친구 약속: 3톤이 서로 다름
+  [PASS] 친구 약속: 수정안에 ??/!! 없음
+  [PASS] 친구 약속: 수정안에 재촉 표현 없음
+  [PASS] 친구 약속: 공백·문장부호 정리
+  [PASS] 친구 약속: 한 줄 코멘트 있음
+  [PASS] 친구 약속: source=offline · mode=review_draft
+
+[직장 자료 확인] relation=work
+  초안 : 사장님, 어제 보내드린 자료 확인하셨나요? 혹시 수정할 부분 있으시면 언제든 말씀해 주세요. 빠른 회신 부탁드립니다.
+  판정 : dry | burden=2(low) | ghost=low(34) | reasons=[stiff] | code=stiff
+  코멘트: 어미가 다소 딱딱해요. '해요'체로 부드럽게 바꿔 보세요.
+  담백 : 사장님, 어제 보내드린 자료 확인하셨나요? 혹시 수정할 부분 있으시면 언제든 말씀해 주세요.
+  부드 : 안녕하세요! 사장님, 어제 보내드린 자료 확인하셨나요? 혹시 수정할 부분 있으시면 언제든 말씀해 주세요.
+  유머 : 사장님, 어제 보내드린 자료 확인하셨나요? 혹시 수정할 부분 있으시면 언제든 말씀해 주세요. 답장은 편하실 때 주셔도 돼요. 저는 느긋하게 기다리는 편이에요.
+  [PASS] 직장 자료 확인: verdict=dry
+  [PASS] 직장 자료 확인: burden=2
+  [PASS] 직장 자료 확인: burdenLevel 일치
+  [PASS] 직장 자료 확인: ghostRisk=low
+  [PASS] 직장 자료 확인: ghostScore 범위(0~100)=34
+  [PASS] 직장 자료 확인: reasons=[stiff]
+  [PASS] 직장 자료 확인: 3톤 모두 비어 있지 않음
+  [PASS] 직장 자료 확인: 3톤이 서로 다름
+  [PASS] 직장 자료 확인: 수정안에 ??/!! 없음
+  [PASS] 직장 자료 확인: 수정안에 재촉 표현 없음
+  [PASS] 직장 자료 확인: 공백·문장부호 정리
+  [PASS] 직장 자료 확인: 한 줄 코멘트 있음
+  [PASS] 직장 자료 확인: source=offline · mode=review_draft
+
+[친구 재촉] relation=friend
+  초안 : 야 이거 진짜 웃기다 ㅋㅋ 너 무슨 일 있어? 답장 좀 해
+  판정 : risky | burden=3(mid) | ghost=mid(50) | reasons=[pushy] | code=pushy
+  코멘트: 재촉하는 듯한 표현이 있어요. 상대가 편할 때 답할 수 있게 여지를 남겨 주세요.
+  담백 : 야 이거 진짜 웃기다 ㅋㅋ 너 무슨 일 있어? 시간 될 때 답 주면 좋아.
+  부드 : 안녕, 야 이거 진짜 웃기다 ㅋㅋ 너 무슨 일 있어? 시간 될 때 답 주면 좋아.
+  유머 : 야 이거 진짜 웃기다 ㅋㅋ 너 무슨 일 있어? 시간 될 때 답 주면 좋아. 나는 기다리는 거 잘해.
+  [PASS] 친구 재촉: verdict=risky
+  [PASS] 친구 재촉: burden=3
+  [PASS] 친구 재촉: burdenLevel 일치
+  [PASS] 친구 재촉: ghostRisk=mid
+  [PASS] 친구 재촉: ghostScore 범위(0~100)=50
+  [PASS] 친구 재촉: reasons=[pushy]
+  [PASS] 친구 재촉: 3톤 모두 비어 있지 않음
+  [PASS] 친구 재촉: 3톤이 서로 다름
+  [PASS] 친구 재촉: 수정안에 ??/!! 없음
+  [PASS] 친구 재촉: 수정안에 재촉 표현 없음
+  [PASS] 친구 재촉: 공백·문장부호 정리
+  [PASS] 친구 재촉: 한 줄 코멘트 있음
+  [PASS] 친구 재촉: source=offline · mode=review_draft
+
+[가족 생신 축하] relation=family
+  초안 : 어머니 생신 축하드려요! 건강하게 오래오래 사세요. 다음 주말에 뵈러 갈게요.
+  판정 : dry | burden=2(low) | ghost=low(30) | reasons=[no_hook] | code=no_hook
+  코멘트: 답하기 쉬운 여지가 적어요. 가벼운 질문이나 선택지를 하나 얹어 보세요.
+  담백 : 어머니 생신 축하드려요! 건강하게 오래오래 사세요.
+  부드 : 안녕하세요! 어머니 생신 축하드려요! 건강하게 오래오래 사세요. 바쁘시면 편하실 때 답 주세요.
+  유머 : 어머니 생신 축하드려요! 건강하게 오래오래 사세요. 답장은 편하실 때 주셔도 돼요. 저는 느긋하게 기다리는 편이에요.
+  [PASS] 가족 생신 축하: verdict=dry
+  [PASS] 가족 생신 축하: burden=2
+  [PASS] 가족 생신 축하: burdenLevel 일치
+  [PASS] 가족 생신 축하: ghostRisk=low
+  [PASS] 가족 생신 축하: ghostScore 범위(0~100)=30
+  [PASS] 가족 생신 축하: reasons=[no_hook]
+  [PASS] 가족 생신 축하: 3톤 모두 비어 있지 않음
+  [PASS] 가족 생신 축하: 3톤이 서로 다름
+  [PASS] 가족 생신 축하: 수정안에 ??/!! 없음
+  [PASS] 가족 생신 축하: 수정안에 재촉 표현 없음
+  [PASS] 가족 생신 축하: 공백·문장부호 정리
+  [PASS] 가족 생신 축하: 한 줄 코멘트 있음
+  [PASS] 가족 생신 축하: source=offline · mode=review_draft
+
+[선배님 조언 부탁] relation=some
+  초안 : 선배님 안녕하세요! 저 이번에 이직 준비 중인데 혹시 시간 되실 때 조언 좀 부탁드려도 될까요?
+  판정 : ok | burden=1(low) | ghost=low(21) | reasons=[all_ok] | code=all_ok
+  코멘트: 부담 없이 읽히는 초안이에요. 그대로 보내도 괜찮아요.
+  담백 : 선배님 안녕하세요! 저 이번에 이직 준비 중인데 혹시 시간 되실 때 조언 좀 부탁드려도 될까요?
+  부드 : 선배님 안녕하세요! 저 이번에 이직 준비 중인데 혹시 시간 되실 때 조언 좀 부탁드려도 될까요? 바쁘시면 편하실 때 답 주세요.
+  유머 : 선배님 안녕하세요! 저 이번에 이직 준비 중인데 혹시 시간 되실 때 조언 좀 부탁드려도 될까요? 답장은 편하실 때 주셔도 돼요. 저는 느긋하게 기다리는 편이에요.
+  [PASS] 선배님 조언 부탁: verdict=ok
+  [PASS] 선배님 조언 부탁: burden=1
+  [PASS] 선배님 조언 부탁: burdenLevel 일치
+  [PASS] 선배님 조언 부탁: ghostRisk=low
+  [PASS] 선배님 조언 부탁: ghostScore 범위(0~100)=21
+  [PASS] 선배님 조언 부탁: reasons=[all_ok]
+  [PASS] 선배님 조언 부탁: 3톤 모두 비어 있지 않음
+  [PASS] 선배님 조언 부탁: 3톤이 서로 다름
+  [PASS] 선배님 조언 부탁: 수정안에 ??/!! 없음
+  [PASS] 선배님 조언 부탁: 수정안에 재촉 표현 없음
+  [PASS] 선배님 조언 부탁: 공백·문장부호 정리
+  [PASS] 선배님 조언 부탁: 한 줄 코멘트 있음
+  [PASS] 선배님 조언 부탁: source=offline · mode=review_draft
+
+[연인 압박] relation=love
+  초안 : 지금 당장 전화해!! 왜 답장 안 해??
+  판정 : risky | burden=5(high) | ghost=high(68) | reasons=[pushy] | code=pushy
+  코멘트: 재촉하는 듯한 표현이 있어요. 상대가 편할 때 답할 수 있게 여지를 남겨 주세요.
+  담백 : 통화 가능해? 바쁜가 봐?
+  부드 : 안녕, 통화 가능해? 바쁜가 봐? 시간 될 때 답 주면 돼.
+  유머 : 통화 가능해? 바쁜가 봐? 시간 될 때 답 주면 돼. 나는 기다리는 거 잘해.
+  [PASS] 연인 압박: verdict=risky
+  [PASS] 연인 압박: burden=5
+  [PASS] 연인 압박: burdenLevel 일치
+  [PASS] 연인 압박: ghostRisk=high
+  [PASS] 연인 압박: ghostScore 범위(0~100)=68
+  [PASS] 연인 압박: reasons=[pushy]
+  [PASS] 연인 압박: 3톤 모두 비어 있지 않음
+  [PASS] 연인 압박: 3톤이 서로 다름
+  [PASS] 연인 압박: 수정안에 ??/!! 없음
+  [PASS] 연인 압박: 수정안에 재촉 표현 없음
+  [PASS] 연인 압박: 공백·문장부호 정리
+  [PASS] 연인 압박: 한 줄 코멘트 있음
+  [PASS] 연인 압박: source=offline · mode=review_draft
+
+[친구 주말] relation=friend
+  초안 : 이번 주말에 뭐 해? 시간 있으면 같이 놀자!
+  판정 : ok | burden=2(low) | ghost=low(32) | reasons=[all_ok] | code=all_ok
+  코멘트: 부담 없이 읽히는 초안이에요. 그대로 보내도 괜찮아요.
+  담백 : 이번 주말에 뭐 해? 시간 있으면 같이 놀자!
+  부드 : 안녕, 이번 주말에 뭐 해? 시간 있으면 같이 놀자! 시간 될 때 답 주면 돼.
+  유머 : 이번 주말에 뭐 해? 시간 있으면 같이 놀자! 시간 될 때 답 주면 돼. 나는 기다리는 거 잘해.
+  [PASS] 친구 주말: verdict=ok
+  [PASS] 친구 주말: burden=2
+  [PASS] 친구 주말: burdenLevel 일치
+  [PASS] 친구 주말: ghostRisk=low
+  [PASS] 친구 주말: ghostScore 범위(0~100)=32
+  [PASS] 친구 주말: reasons=[all_ok]
+  [PASS] 친구 주말: 3톤 모두 비어 있지 않음
+  [PASS] 친구 주말: 3톤이 서로 다름
+  [PASS] 친구 주말: 수정안에 ??/!! 없음
+  [PASS] 친구 주말: 수정안에 재촉 표현 없음
+  [PASS] 친구 주말: 공백·문장부호 정리
+  [PASS] 친구 주말: 한 줄 코멘트 있음
+  [PASS] 친구 주말: source=offline · mode=review_draft
+
+[연말 약속(season)] relation=season
+  초안 : 연말 모임 때 뵙고 싶어요. 혹시 12월 30일 저녁에 시간 괜찮으실까요?
+  판정 : ok | burden=1(low) | ghost=low(26) | reasons=[all_ok] | code=all_ok
+  코멘트: 부담 없이 읽히는 초안이에요. 그대로 보내도 괜찮아요.
+  담백 : 연말 모임 때 뵙고 싶어요. 혹시 12월 30일 저녁에 시간 괜찮으실까요?
+  부드 : 안녕하세요! 연말 모임 때 뵙고 싶어요. 혹시 12월 30일 저녁에 시간 괜찮으실까요? 바쁘시면 편하실 때 답 주세요.
+  유머 : 연말 모임 때 뵙고 싶어요. 혹시 12월 30일 저녁에 시간 괜찮으실까요? 답장은 편하실 때 주셔도 돼요. 저는 느긋하게 기다리는 편이에요.
+  [PASS] 연말 약속(season): verdict=ok
+  [PASS] 연말 약속(season): burden=1
+  [PASS] 연말 약속(season): burdenLevel 일치
+  [PASS] 연말 약속(season): ghostRisk=low
+  [PASS] 연말 약속(season): ghostScore 범위(0~100)=26
+  [PASS] 연말 약속(season): reasons=[all_ok]
+  [PASS] 연말 약속(season): 3톤 모두 비어 있지 않음
+  [PASS] 연말 약속(season): 3톤이 서로 다름
+  [PASS] 연말 약속(season): 수정안에 ??/!! 없음
+  [PASS] 연말 약속(season): 수정안에 재촉 표현 없음
+  [PASS] 연말 약속(season): 공백·문장부호 정리
+  [PASS] 연말 약속(season): 한 줄 코멘트 있음
+  [PASS] 연말 약속(season): source=offline · mode=review_draft
+
+=== 리라이트 품질 세부 확인 ===
+  [PASS] 친구 재촉 초안 → 담백 '바쁜가 봐?'
+  [PASS] 친구 재촉 초안 → 부드럽게에 인사·여유 마무리
+  [PASS] 혼용 말투(친구) → 부드럽게가 반말 인사로 통일
+  [PASS] 혼용 말투(친구) → 반말 어미 유지
+  [PASS] 직장 초안 → '빠른 회신 부탁드립니다'가 부드러운 표현으로 치환
+  [PASS] 직장 초안 → 부드럽게에 격식 있는 말씀 마무리
+  [PASS] 직장 초안 → 부드럽게에 존댓말 인사
+  [PASS] 친구 재촉 초안 → '답장 좀 해'가 '시간 될 때 답 주면 좋아'로 치환
+  [PASS] 연인 압박 초안 → 담백 '통화 가능해? 바쁜가 봐?'
+  [PASS] 연인(반말) 초안 → 부드럽게가 반말 인사로 시작
+  [PASS] season(연말·신정) → 격식(존댓말) 묶음으로 리라이트
+  [PASS] normalizeRelation: season 유지
+  [PASS] normalizeRelation: 목록 밖은 friend
+  [PASS] comments 맵(언어별 코멘트)을 화면 언어 문장으로 사용
+  [PASS] comments 맵이 비면 한국어 기본 코멘트로 폴백
+
+결과: 197 PASS / 0 FAIL

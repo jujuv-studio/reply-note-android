@@ -3,6 +3,7 @@ package com.jujuv.replynote.ui
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,6 +38,8 @@ import com.jujuv.replynote.data.Prefs
 import com.jujuv.replynote.engine.AiAnalysis
 import com.jujuv.replynote.engine.DiagnosisEngine
 import com.jujuv.replynote.engine.DiagnosisResult
+import com.jujuv.replynote.engine.DraftReviewSource
+import com.jujuv.replynote.engine.OnlineDraftReviewSource
 import com.jujuv.replynote.engine.ReplyEngine
 import com.jujuv.replynote.i18n.I18n
 import com.jujuv.replynote.i18n.Langs
@@ -140,8 +144,18 @@ fun ReplyNoteApp(
         } else null
     }
 
+    // v2.5 — 초안 검수 온라인 훅(선택). AI 주소가 있는 빌드에서만 만들고, 없거나 실패하면 로컬 폴백으로 즉시 동작합니다.
+    val draftOnlineSource: DraftReviewSource? = remember {
+        if (BuildConfig.AI_PROXY_BASE_URL.isNotBlank()) {
+            OnlineDraftReviewSource()
+        } else null
+    }
+
     // 0 = 홈(캡처·분석) · 1 = 답장 찾기 · 2 = 채널·팁 · 3 = 저장함
     var tab by rememberSaveable { mutableStateOf(0) }
+    // v2.5 — 홈 상단 2칸 스위치 상태: 0 = '뭐라 답하지'(기존 홈) · 1 = '뭐라 보내지?'(보내기 전 초안 검사)
+    // 시스템 뒤로가기를 누르면 '뭐라 보내지?' → '뭐라 답하지'로 돌아옵니다.
+    var homeMode by rememberSaveable { mutableStateOf(0) }
     var tempInput by rememberSaveable { mutableStateOf("") }
     var checked by remember { mutableStateOf(setOf<String>()) }
     var offlineResult by remember { mutableStateOf<DiagnosisResult?>(null) }
@@ -151,6 +165,9 @@ fun ReplyNoteApp(
     var incomingNote by remember { mutableStateOf("") }
     // 사용자가 '저장(★)'을 누른 AI 추천 답장 목록(기기 안에만 보관).
     var aiSaved by remember { mutableStateOf(AiSavedStore.load(context)) }
+    // v2.5.1 — AI 결과 아래 'AI 대화창'의 이 대화 기록(현재 세션 RAM). 디스크·서버 저장 없음.
+    // [지우기]/[새로 분석], 다른 캡처·새 텍스트로 교체, 앱 프로세스 종료 시 함께 사라집니다.
+    val refinementHistory = remember { mutableStateListOf<RefinementTurn>() }
 
     // Android Photo Picker: 저장소 전체 읽기 권한 없이 사용자가 고른 이미지 1장만 받습니다.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -162,10 +179,20 @@ fun ReplyNoteApp(
             if (incomingImage != null) {
                 incomingNote = t.incomingImageNote
                 tab = 0
+                homeMode = 0
+                // v2.5.1 — 다른 캡처로 교체되면 이전 결과·AI 대화 기록을 정리합니다.
+                aiResult = null
+                offlineResult = null
+                refinementHistory.clear()
             } else if (incomingText.isNotBlank()) {
                 tempInput = incomingText
                 incomingNote = t.incomingTextNote
                 tab = 0
+                homeMode = 0
+                // v2.5.1 — 새 텍스트로 교체되면 이전 결과·AI 대화 기록을 정리합니다.
+                aiResult = null
+                offlineResult = null
+                refinementHistory.clear()
             }
         }
     }
@@ -242,6 +269,12 @@ fun ReplyNoteApp(
         )
     }
 
+    // v2.5 — '뭐라 보내지?' 탭 화면 상태(적던 초안·결과). 탭을 오가도 유지되며 디스크에는 저장하지 않습니다.
+    val draftReviewState = remember { DraftReviewState() }
+
+    // v2.5 — '뭐라 보내지?' 탭에서 시스템 뒤로가기를 누르면 '뭐라 답하지' 홈으로 돌아갑니다.
+    BackHandler(enabled = homeMode == 1) { homeMode = 0 }
+
     Scaffold(
         containerColor = Navy,
         bottomBar = {
@@ -257,7 +290,10 @@ fun ReplyNoteApp(
                     val tint = if (selected) Gold else TextMuted
                     NavigationBarItem(
                         selected = selected,
-                        onClick = { tab = index },
+                        onClick = {
+                            tab = index
+                            homeMode = 0
+                        },
                         icon = {
                             VectorIcon(
                                 icon = if (selected && item.first == AppIcon.Star) AppIcon.StarFilled else item.first,
@@ -315,7 +351,13 @@ fun ReplyNoteApp(
                     isAiReplySaved = isAiReplySaved,
                     onToggleAiSaved = toggleAiSave,
                     sfxEnabled = sfxOn,
-                    onToggleSfx = toggleSfx
+                    onToggleSfx = toggleSfx,
+                    homeMode = homeMode,
+                    onHomeModeChange = { homeMode = it },
+                    draftOnlineSource = draftOnlineSource,
+                    draftReviewState = draftReviewState,
+                    refinementHistory = refinementHistory,
+                    onIncomingNoteClear = { incomingNote = "" }
                 )
                 1 -> FindScreen(
                     t = t,

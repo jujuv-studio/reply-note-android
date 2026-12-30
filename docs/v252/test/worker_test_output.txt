@@ -1,0 +1,89 @@
+── 1) 기본 라우팅·검증·정규화 (기존 동작 유지) ──
+  [PASS] GET /analyze → 405 method_not_allowed
+  [PASS] POST /nope → 404 not_found
+  [PASS] GEMINI_API_KEY 없음 → 500 server_not_configured
+  [PASS] /analyze(text) → 3톤 + 정규화
+  [PASS] /analyze → reading·temperature·source
+  [PASS] 응답 cache-control: no-store (내용 미보관)
+  [PASS] env.GEMINI_MODEL 지정 시 그 모델 사용 (gemini-2.5-flash-lite)
+  [PASS] 키는 서버→Gemini 헤더로만 전달
+  [PASS] 요청 헤더에 이미지 없음
+  [PASS] 프롬프트(parts)에 상대 메시지 포함
+  [PASS] lang 생략(기본 ko) → 프롬프트에 한국어 출력 지시
+  [PASS] /analyze(image) → inline_data Base64 전달
+  [PASS] 읽을 수 없는 이미지(빈 3톤) → 422
+  [PASS] 이미지 Base64 8MB 초과 → 413
+  [PASS] /reply → 3톤만 반환
+  [PASS] 빈 입력 → 400 empty_input
+  [PASS] 잘못된 JSON → 400
+  [PASS] ```json 펜스 제거 + temperature 0~100 클램프
+
+── 2) lang 정규화 (12개국어) ──
+  [PASS] 지원 언어 12개 코드 순서 일치
+  [PASS] lang 없음/빈 값 → 기본 ko
+  [PASS] 지원 12개국어 코드는 그대로 수용
+  [PASS] 대소문자 섞여도 정규 코드로 수용
+  [PASS] 로케일 태그(en-US·pt-BR·vi_VN·ja-JP) → 해당 언어
+  [PASS] zh 변형 → 번체(TW/HK/Hant)는 zh-TW, 그 외 zh-CN
+  [PASS] 인도네시아(in/id) → id
+  [PASS] 지원 목록 밖 값 → en 폴백
+
+── 3) 프롬프트 언어 지시 반영 ──
+  [PASS] /analyze lang=en → 200
+  [PASS] lang=en → 시스템 프롬프트에 English 출력 지시
+  [PASS] lang=en → 읽을 수 없을 때 reading 문구도 영어
+  [PASS] lang=en → 한국어 출력 지시는 들어가지 않음
+  [PASS] lang=ja → 日本語 출력 지시
+  [PASS] lang=ja → 읽을 수 없을 때 문구도 일본어
+  [PASS] lang=zh-TW(이미지) → 繁體中文 지시·문구
+  [PASS] 프롬프트가 요약·추천 이유까지 해당 언어로 쓰라고 지시
+  [PASS] lang=pt-BR → pt 정규화 후 Português 지시
+  [PASS] 지원 밖 lang=ru → en 폴백 지시
+  [PASS] /reply 에도 lang 지시 반영 (de)
+
+── 4) 기본 모델·폴백 모델 ──
+  [PASS] 기본 모델 상수 = gemini-3.5-flash-lite / 폴백 = gemini-3.1-flash-lite
+  [PASS] env.GEMINI_MODEL 없으면 기본 gemini-3.5-flash-lite 호출
+  [PASS] 503 → 재시도 1회 + 폴백 1회 (총 3회 호출)
+  [PASS] 503 → 같은 모델 1회 재시도 후 env.GEMINI_FALLBACK_MODEL 기본값 gemini-3.1-flash-lite 로 전환
+  [PASS] env.GEMINI_FALLBACK_MODEL 지정 시 그 모델로 폴백
+  [PASS] GEMINI_MODEL(primary-x) → GEMINI_FALLBACK_MODEL(fallback-y) 순서
+
+── 5) 503 백오프 재시도 ──
+  [PASS] backoffDelay(rand) 범위 0.8~1.5초
+  [PASS] 무작위 200회 모두 800ms 이상 1500ms 미만
+  [PASS] 503 → 같은 모델 1회 재시도로 200 성공 (폴백 호출 없음)
+  [PASS] 503 재시도 간격 1342ms → 0.8~1.5초 백오프
+  [PASS] 재시도 성공 응답도 정규화·검증 통과
+  [PASS] 503 지속 → 재시도·폴백 후 502 gemini_error(status 503)
+  [PASS] 503 지속 시 호출 횟수는 정확히 3회(기본·재시도·폴백) — 그 이상 반복 없음
+  [PASS] 기본·폴백 모델이 같으면 503 재시도 뒤 폴백 중복 호출 없음
+
+── 6) 429 반복 재시도 금지 ──
+  [PASS] 429 → 즉시 폴백 모델로 200 전환
+  [PASS] 429 → 같은 모델 재시도 없이 기본 모델 1회 + 폴백 1회
+  [PASS] 429 경로는 백오프 대기 없음 (1ms)
+  [PASS] 429 지속 → 502 gemini_error(status 429)
+  [PASS] 429 지속 시에도 총 2회(기본 1 + 폴백 1) — 반복 재시도 없음
+  [PASS] 429 + 폴백 모델 동일 → 기본 모델 1회 호출 후 바로 오류(재시도 0)
+
+── 7) 기타 업스트림 오류 ──
+  [PASS] 500 → 재시도·폴백 없이 502 반환
+  [PASS] 업스트림 네트워크 오류 → 502 upstream_unreachable
+
+── 8) 503 재시도 중 네트워크 오류 → 폴백 ──
+  [PASS] 503 재시도가 네트워크 오류여도 폴백 모델로 넘어감
+
+── 9) v2.5.1 refinement (AI 대화창 피드백 재요청) ──
+  [PASS] refinement 포함 /analyze → 200
+  [PASS] refinement 필드 → 프롬프트 [사용자 수정 요청] 블록에 반영
+  [PASS] refinement 반영 지시(7번) 포함
+  [PASS] refinement 요청도 응답 cache-control: no-store (미보관)
+  [PASS] 하위 호환: text 끝 보조 문구도 refinement 로 분리해 반영
+  [PASS] 보조 문구는 [상대 메시지]에서 분리되어 메시지 오염 없음
+  [PASS] refinement 상한 600자로 잘림
+  [PASS] 이미지 캡처 + refinement → 프롬프트에 수정 요청 포함 (이미지 그대로 전송)
+  [PASS] 이미지 모드 refinement 요청에도 inline_data 유지
+  [PASS] refinement 없으면 기존 프롬프트 그대로 (변화 0)
+
+결과: 70 PASS / 0 FAIL

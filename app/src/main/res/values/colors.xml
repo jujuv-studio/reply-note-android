@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   적용 위치: app/src/main/res/values/colors.xml
-  기존 항목(bg_navy, gold)은 그대로 보존하고, 런처 아이콘 배경색(ic_launcher_background)만
-  어두운 네이비(#FF070D1A) → 밝은 앰버(#FFFFB800)로 바꿨습니다.
+  기존 항목(bg_navy, gold)은 그대로 보존하고, 런처 아이콘 배경색(ic_launcher_background)을
+  v2.5.2 최종 아이콘(인디고 홀로그램 × 바이올렛 오로라)의 인디고(#1D286F)로 바꿨습니다.
+  (포그라운드가 불투명 풀 블리드 PNG라 실제로는 배경색이 드러나지 않음 — 적응형 XML 필수 색상)
 -->
 <resources>
     <color name="bg_navy">#FF070D1A</color>
     <color name="gold">#FFD9B978</color>
-    <color name="ic_launcher_background">#FFFFB800</color>
+    <color name="ic_launcher_background">#FF1D286F</color>
 </resources>
