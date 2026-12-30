@@ -1,0 +1,169 @@
+{
+  "meta": {
+    "pack": "opener_i18n_v24",
+    "version": "2.4",
+    "langs": [
+      "ko",
+      "en",
+      "ja",
+      "zh-CN",
+      "zh-TW",
+      "vi",
+      "th",
+      "id",
+      "es",
+      "fr",
+      "de",
+      "pt"
+    ],
+    "defaultLang": "ko",
+    "fallbackLang": "en",
+    "kotlinTarget": "com.jujuv.replynote.i18n.UiStrings"
+  },
+  "labels": {
+    "rel_opener": {
+      "kotlin": "relLabels[\"opener\"]",
+      "values": {
+        "ko": "선톡·재연락",
+        "en": "First text · Reconnect",
+        "ja": "先に連絡・再連絡",
+        "zh-CN": "先发消息·重新联系",
+        "zh-TW": "先傳訊息·重新聯繫",
+        "vi": "Nhắn trước · Nối lại",
+        "th": "ทักก่อน·กลับมาคุย",
+        "id": "Chat duluan · Sambung lagi",
+        "es": "Escribir primero · Reconectar",
+        "fr": "Premier message · Renouer",
+        "de": "Zuerst schreiben · Wieder anknüpfen",
+        "pt": "Mandar primeiro · Reconectar"
+      }
+    }
+  },
+  "situations": [
+    {
+      "id": "cold_first",
+      "kotlin": "openerSituationLabels[\"cold_first\"]",
+      "values": {
+        "ko": "첫 연락",
+        "en": "First contact",
+        "ja": "初めての連絡",
+        "zh-CN": "初次联系",
+        "zh-TW": "初次聯絡",
+        "vi": "Lần đầu liên lạc",
+        "th": "ติดต่อครั้งแรก",
+        "id": "Kontak pertama",
+        "es": "Primer contacto",
+        "fr": "Premier contact",
+        "de": "Erster Kontakt",
+        "pt": "Primeiro contato"
+      }
+    },
+    {
+      "id": "ghost_retry",
+      "kotlin": "openerSituationLabels[\"ghost_retry\"]",
+      "values": {
+        "ko": "읽씹 후 재연락",
+        "en": "After no reply",
+        "ja": "既読スルー後に再連絡",
+        "zh-CN": "已读不回后再联系",
+        "zh-TW": "已讀不回後再聯絡",
+        "vi": "Nhắn lại sau khi bị bỏ qua",
+        "th": "ทักอีกครั้งหลังถูกอ่านไม่ตอบ",
+        "id": "Sambung lagi setelah tak dibalas",
+        "es": "Escribir tras dejarlo en visto",
+        "fr": "Relancer après un vu",
+        "de": "Nach Funkstille wieder schreiben",
+        "pt": "Falar de novo após sem resposta"
+      }
+    },
+    {
+      "id": "story_reply",
+      "kotlin": "openerSituationLabels[\"story_reply\"]",
+      "values": {
+        "ko": "스토리 보고 선톡",
+        "en": "Replying to a story",
+        "ja": "ストーリーを見て連絡",
+        "zh-CN": "看到动态后打招呼",
+        "zh-TW": "看到動態後打招呼",
+        "vi": "Xem story rồi nhắn",
+        "th": "ทักหลังเห็นสตอรี่",
+        "id": "Setelah lihat story",
+        "es": "Tras ver una historia",
+        "fr": "Après une story",
+        "de": "Nach Story gemeldet",
+        "pt": "Depois do story"
+      }
+    },
+    {
+      "id": "long_time",
+      "kotlin": "openerSituationLabels[\"long_time\"]",
+      "values": {
+        "ko": "오랜만 안부",
+        "en": "After a long time",
+        "ja": "久しぶりの近況",
+        "zh-CN": "好久不见问候",
+        "zh-TW": "好久不見問候",
+        "vi": "Hỏi thăm sau thời gian dài",
+        "th": "ทักทายหลังห่างกันนาน",
+        "id": "Sapa setelah lama",
+        "es": "Saludo tras mucho tiempo",
+        "fr": "Bonjour après longtemps",
+        "de": "Nach langer Zeit",
+        "pt": "Depois de muito tempo"
+      }
+    },
+    {
+      "id": "after_meet",
+      "kotlin": "openerSituationLabels[\"after_meet\"]",
+      "values": {
+        "ko": "만남 다음 날",
+        "en": "The day after meeting",
+        "ja": "出会った翌日",
+        "zh-CN": "见面第二天",
+        "zh-TW": "見面隔天",
+        "vi": "Ngày sau buổi gặp",
+        "th": "วันถัดจากที่พบกัน",
+        "id": "Sehari setelah bertemu",
+        "es": "Día después del encuentro",
+        "fr": "Lendemain de rencontre",
+        "de": "Tag nach dem Treffen",
+        "pt": "Dia seguinte ao encontro"
+      }
+    },
+    {
+      "id": "excuse_ping",
+      "kotlin": "openerSituationLabels[\"excuse_ping\"]",
+      "values": {
+        "ko": "핑계 대고 말 걸기",
+        "en": "A light excuse to chat",
+        "ja": "口実を作って連絡",
+        "zh-CN": "找个由头搭话",
+        "zh-TW": "找個理由搭話",
+        "vi": "Mượn cớ để bắt chuyện",
+        "th": "หาข้ออ้างทัก",
+        "id": "Cari alasan menyapa",
+        "es": "Un pretexto para escribir",
+        "fr": "Un prétexte pour écrire",
+        "de": "Mit einem Vorwand schreiben",
+        "pt": "Um pretexto para puxar assunto"
+      }
+    }
+  ],
+  "guideLine": {
+    "kotlin": "openerGuide",
+    "values": {
+      "ko": "상황과 톤을 고르면 바로 보낼 수 있는 선톡 문구 4개를 보여 드려요.",
+      "en": "Pick a situation and tone to see four ready-to-send first messages.",
+      "ja": "状況とトーンを選ぶと、そのまま送れる先連絡の文例が4つ出ます。",
+      "zh-CN": "选好情况和语气，就会出现4条可以直接发送的打招呼例句。",
+      "zh-TW": "選好情況和語氣，就會出現4句可以直接傳送的打招呼例句。",
+      "vi": "Chọn tình huống và giọng điệu để xem 4 câu mở lời có thể gửi ngay.",
+      "th": "เลือกสถานการณ์และโทนเสียง แล้วจะเห็นข้อความทักพร้อมส่ง 4 แบบ",
+      "id": "Pilih situasi dan nada untuk melihat 4 pesan pembuka yang siap dikirim.",
+      "es": "Elige situación y tono para ver cuatro mensajes listos para enviar.",
+      "fr": "Choisissez une situation et un ton pour voir quatre messages prêts à envoyer.",
+      "de": "Wähle eine Situation und einen Ton, um vier sofort sendbare Nachrichten zu sehen.",
+      "pt": "Escolha a situação e o tom para ver quatro mensagens prontas para enviar."
+    }
+  }
+}

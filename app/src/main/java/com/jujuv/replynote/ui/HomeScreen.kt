@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +57,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -670,13 +673,14 @@ private fun AiResultCard(
                 modifier = Modifier.weight(1f),
                 icon = AppIcon.Refresh
             ) { onRegenerate() }
-            ActionButton(
+            MoreRepliesButton(
                 text = t.btnMoreReplies,
-                modifier = Modifier.weight(1f)
-            ) { onOpenFind() }
+                modifier = Modifier.weight(1f),
+                onClick = onOpenFind
+            )
         }
     } else {
-        ActionButton(t.btnMoreReplies, modifier = Modifier.fillMaxWidth()) { onOpenFind() }
+        MoreRepliesButton(text = t.btnMoreReplies, modifier = Modifier.fillMaxWidth(), onClick = onOpenFind)
     }
 }
 
@@ -836,7 +840,7 @@ private fun OfflineResultCard(
     }
 
     Spacer(Modifier.height(10.dp))
-    ActionButton(t.btnMoreReplies, modifier = Modifier.fillMaxWidth()) { onOpenFind() }
+    MoreRepliesButton(text = t.btnMoreReplies, modifier = Modifier.fillMaxWidth(), onClick = onOpenFind)
 }
 
 @Composable
@@ -1019,5 +1023,42 @@ private fun ZoomablePreviewDialog(
                     .padding(horizontal = 16.dp, vertical = 24.dp)
             )
         }
+    }
+}
+
+/**
+ * v2.4 — 결과 화면 하단의 '답장 더 고르기' 버튼.
+ * 기존 ActionButton(t.btnMoreReplies, ...) 은 라벨이 길어 작은 화면에서 2줄로 줄바꿈되며
+ * 세로가 잘렸습니다. 이 버튼은 한 줄 고정(maxLines = 1 · softWrap = false · Ellipsis)과
+ * 최소 높이(44dp)를 보장해 어떤 글자 크기에서도 라벨이 한 줄로 깔끔하게 보입니다.
+ * 색·테두리·모서리는 기존 ActionButton(보조 버튼)과 같습니다.
+ */
+@Composable
+private fun MoreRepliesButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .background(Color.Transparent)
+            .border(BorderStroke(1.dp, LineSoft), shape)
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = Gold,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

@@ -1,0 +1,446 @@
+{
+  "meta": {
+    "pack": "draft_review_i18n_v24",
+    "version": "2.4",
+    "langs": [
+      "ko",
+      "en",
+      "ja",
+      "zh-CN",
+      "zh-TW",
+      "vi",
+      "th",
+      "id",
+      "es",
+      "fr",
+      "de",
+      "pt"
+    ],
+    "defaultLang": "ko",
+    "fallbackLang": "en",
+    "kotlinTarget": "com.jujuv.replynote.i18n.UiStrings",
+    "permissionNote": "마이크 녹음 권한 0개 — 키보드 자체 마이크 버튼 안내 문구만 포함(draftReviewMicHint)."
+  },
+  "labels": {
+    "draftReviewTab": {
+      "kotlin": "draftReviewTab",
+      "values": {
+        "ko": "초안 검수",
+        "en": "Review draft",
+        "ja": "下書きチェック",
+        "zh-CN": "检查草稿",
+        "zh-TW": "檢查草稿",
+        "vi": "Kiểm tra nháp",
+        "th": "ตรวจร่างข้อความ",
+        "id": "Cek draf",
+        "es": "Revisar borrador",
+        "fr": "Vérifier le brouillon",
+        "de": "Entwurf prüfen",
+        "pt": "Revisar rascunho"
+      }
+    },
+    "draftReviewPlaceholder": {
+      "kotlin": "draftReviewPlaceholder",
+      "values": {
+        "ko": "보내려는 문장을 적어 보세요",
+        "en": "Type the message you're about to send",
+        "ja": "送ろうとしている文を書いてみてください",
+        "zh-CN": "写下你准备发送的话",
+        "zh-TW": "寫下你準備傳送的話",
+        "vi": "Nhập câu bạn định gửi",
+        "th": "พิมพ์ข้อความที่กำลังจะส่ง",
+        "id": "Tulis pesan yang mau kamu kirim",
+        "es": "Escribe el mensaje que vas a enviar",
+        "fr": "Écrivez le message que vous voulez envoyer",
+        "de": "Schreibe die Nachricht, die du senden willst",
+        "pt": "Escreva a mensagem que pretende enviar"
+      }
+    },
+    "draftReviewMicHint": {
+      "kotlin": "draftReviewMicHint",
+      "values": {
+        "ko": "키보드 마이크를 눌러 말로 입력해 보세요",
+        "en": "Tap the keyboard mic and say it out loud",
+        "ja": "キーボードのマイクを押して音声で入力してみてください",
+        "zh-CN": "点按键盘上的麦克风，用语音输入试试",
+        "zh-TW": "點按鍵盤上的麥克風，用語音輸入試試",
+        "vi": "Nhấn mic trên bàn phím để nhập bằng giọng nói",
+        "th": "แตะไมค์บนแป้นพิมพ์เพื่อพูดพิมพ์แทน",
+        "id": "Ketuk mikrofon di keyboard untuk mengetik dengan suara",
+        "es": "Toca el micrófono del teclado y dicta tu mensaje",
+        "fr": "Touchez le micro du clavier pour dicter votre message",
+        "de": "Tippe auf das Mikrofon der Tastatur, um per Sprache einzugeben",
+        "pt": "Toque no microfone do teclado para ditar sua mensagem"
+      }
+    },
+    "draftReviewRelTitle": {
+      "kotlin": "draftReviewRelTitle",
+      "values": {
+        "ko": "보내는 상대",
+        "en": "Who it's for",
+        "ja": "送る相手",
+        "zh-CN": "发送对象",
+        "zh-TW": "傳送對象",
+        "vi": "Gửi cho ai",
+        "th": "ส่งถึงใคร",
+        "id": "Untuk siapa",
+        "es": "Para quién es",
+        "fr": "Destinataire",
+        "de": "Für wen",
+        "pt": "Para quem"
+      }
+    },
+    "draftReviewSubmit": {
+      "kotlin": "draftReviewSubmit",
+      "values": {
+        "ko": "초안 검수하기",
+        "en": "Review my draft",
+        "ja": "下書きをチェック",
+        "zh-CN": "检查草稿",
+        "zh-TW": "檢查草稿",
+        "vi": "Kiểm tra bản nháp",
+        "th": "ตรวจร่าง",
+        "id": "Cek draf",
+        "es": "Revisar borrador",
+        "fr": "Vérifier le brouillon",
+        "de": "Entwurf prüfen",
+        "pt": "Revisar rascunho"
+      }
+    },
+    "draftReviewBurden": {
+      "kotlin": "draftReviewBurden",
+      "values": {
+        "ko": "부담도",
+        "en": "Pressure",
+        "ja": "負担度",
+        "zh-CN": "负担感",
+        "zh-TW": "負擔感",
+        "vi": "Mức áp lực",
+        "th": "ระดับความกดดัน",
+        "id": "Tingkat beban",
+        "es": "Carga",
+        "fr": "Poids ressenti",
+        "de": "Belastung",
+        "pt": "Peso da mensagem"
+      }
+    },
+    "draftReviewGhost": {
+      "kotlin": "draftReviewGhost",
+      "values": {
+        "ko": "읽씹 위험",
+        "en": "Risk of no reply",
+        "ja": "既読スルーリスク",
+        "zh-CN": "已读不回风险",
+        "zh-TW": "已讀不回風險",
+        "vi": "Nguy cơ bị bỏ qua",
+        "th": "เสี่ยงถูกอ่านไม่ตอบ",
+        "id": "Risiko tidak dibalas",
+        "es": "Riesgo de dejarlo en visto",
+        "fr": "Risque de vue sans réponse",
+        "de": "Risiko einer Nichtantwort",
+        "pt": "Risco de ficar sem resposta"
+      }
+    },
+    "draftReviewVerdict": {
+      "kotlin": "draftReviewVerdict",
+      "values": {
+        "ko": "판정",
+        "en": "Verdict",
+        "ja": "判定",
+        "zh-CN": "判定",
+        "zh-TW": "判定",
+        "vi": "Đánh giá",
+        "th": "ผลตัดสิน",
+        "id": "Putusan",
+        "es": "Veredicto",
+        "fr": "Verdict",
+        "de": "Urteil",
+        "pt": "Veredito"
+      }
+    },
+    "draftReviewComment": {
+      "kotlin": "draftReviewComment",
+      "values": {
+        "ko": "한 줄 코멘트",
+        "en": "One-line note",
+        "ja": "ひとことコメント",
+        "zh-CN": "一句话点评",
+        "zh-TW": "一句話點評",
+        "vi": "Nhận xét một dòng",
+        "th": "คอมเมนต์สั้น ๆ",
+        "id": "Komentar singkat",
+        "es": "Comentario en una línea",
+        "fr": "Commentaire en une ligne",
+        "de": "Einzeiliger Kommentar",
+        "pt": "Comentário em uma linha"
+      }
+    },
+    "draftReviewSuggestions": {
+      "kotlin": "draftReviewSuggestions",
+      "values": {
+        "ko": "수정 제안",
+        "en": "Suggested rewrites",
+        "ja": "修正案",
+        "zh-CN": "修改建议",
+        "zh-TW": "修改建議",
+        "vi": "Gợi ý sửa lại",
+        "th": "ข้อเสนอแก้ไข",
+        "id": "Saran perbaikan",
+        "es": "Sugerencias de edición",
+        "fr": "Suggestions de réécriture",
+        "de": "Verbesserungsvorschläge",
+        "pt": "Sugestões de reescrita"
+      }
+    },
+    "draftReviewVerdictOk": {
+      "kotlin": "draftReviewVerdictOk",
+      "values": {
+        "ko": "✅ 그대로 보내도 OK",
+        "en": "✅ OK to send as is",
+        "ja": "✅ そのまま送ってOK",
+        "zh-CN": "✅ 可以直接发送",
+        "zh-TW": "✅ 可以直接傳送",
+        "vi": "✅ Gửi luôn cũng ổn",
+        "th": "✅ ส่งแบบนี้ได้เลย",
+        "id": "✅ Aman dikirim apa adanya",
+        "es": "✅ Se puede enviar tal cual",
+        "fr": "✅ Envoyable tel quel",
+        "de": "✅ Kann so raus",
+        "pt": "✅ Pode enviar assim"
+      }
+    },
+    "draftReviewVerdictDry": {
+      "kotlin": "draftReviewVerdictDry",
+      "values": {
+        "ko": "⚠️ 조금 딱딱·건조",
+        "en": "⚠️ A bit stiff or dry",
+        "ja": "⚠️ 少し硬い・そっけない",
+        "zh-CN": "⚠️ 有点生硬·干巴",
+        "zh-TW": "⚠️ 有點生硬·乾澀",
+        "vi": "⚠️ Hơi cứng·khô",
+        "th": "⚠️ ค่อนข้างแข็ง·แห้ง",
+        "id": "⚠️ Agak kaku·kering",
+        "es": "⚠️ Algo seco o rígido",
+        "fr": "⚠️ Un peu rigide·sec",
+        "de": "⚠️ Etwas steif·trocken",
+        "pt": "⚠️ Um pouco rígido·seco"
+      }
+    },
+    "draftReviewVerdictRisky": {
+      "kotlin": "draftReviewVerdictRisky",
+      "values": {
+        "ko": "❗ 오해·부담 소지",
+        "en": "❗ May feel pushy or be misread",
+        "ja": "❗ 誤解・負担の恐れ",
+        "zh-CN": "❗ 可能被误解或造成负担",
+        "zh-TW": "❗ 可能被誤解或造成負擔",
+        "vi": "❗ Dễ hiểu lầm·gây áp lực",
+        "th": "❗ อาจเข้าใจผิด·รู้สึกหนักใจ",
+        "id": "❗ Bisa disalahpahami·memberatkan",
+        "es": "❗ Puede sonar mal o agobiar",
+        "fr": "❗ Risque de malentendu·de peser",
+        "de": "❗ Missverständnis·Belastung möglich",
+        "pt": "❗ Pode gerar mal-entendido·peso"
+      }
+    },
+    "draftReviewLevelLow": {
+      "kotlin": "draftReviewLevelLow",
+      "values": {
+        "ko": "낮음",
+        "en": "Low",
+        "ja": "低い",
+        "zh-CN": "低",
+        "zh-TW": "低",
+        "vi": "Thấp",
+        "th": "ต่ำ",
+        "id": "Rendah",
+        "es": "Baja",
+        "fr": "Faible",
+        "de": "Niedrig",
+        "pt": "Baixo"
+      }
+    },
+    "draftReviewLevelMid": {
+      "kotlin": "draftReviewLevelMid",
+      "values": {
+        "ko": "보통",
+        "en": "Medium",
+        "ja": "ふつう",
+        "zh-CN": "中",
+        "zh-TW": "中",
+        "vi": "Vừa",
+        "th": "ปานกลาง",
+        "id": "Sedang",
+        "es": "Media",
+        "fr": "Moyen",
+        "de": "Mittel",
+        "pt": "Médio"
+      }
+    },
+    "draftReviewLevelHigh": {
+      "kotlin": "draftReviewLevelHigh",
+      "values": {
+        "ko": "높음",
+        "en": "High",
+        "ja": "高い",
+        "zh-CN": "高",
+        "zh-TW": "高",
+        "vi": "Cao",
+        "th": "สูง",
+        "id": "Tinggi",
+        "es": "Alta",
+        "fr": "Élevé",
+        "de": "Hoch",
+        "pt": "Alto"
+      }
+    },
+    "draftReviewOfflineNote": {
+      "kotlin": "draftReviewOfflineNote",
+      "values": {
+        "ko": "오프라인 간이 검수 결과예요",
+        "en": "Quick offline check result",
+        "ja": "オフラインの簡易チェック結果です",
+        "zh-CN": "离线简易检查结果",
+        "zh-TW": "離線簡易檢查結果",
+        "vi": "Kết quả kiểm tra nhanh ngoại tuyến",
+        "th": "ผลตรวจแบบออฟไลน์อย่างรวดเร็ว",
+        "id": "Hasil cek cepat offline",
+        "es": "Resultado de revisión rápida sin conexión",
+        "fr": "Résultat de vérification rapide hors ligne",
+        "de": "Schnelles Offline-Prüfungsergebnis",
+        "pt": "Resultado de verificação rápida off-line"
+      }
+    },
+    "draftReviewEmpty": {
+      "kotlin": "draftReviewEmpty",
+      "values": {
+        "ko": "검수할 문장을 먼저 적어 주세요",
+        "en": "Type a draft to review first",
+        "ja": "先にチェックする文を入力してください",
+        "zh-CN": "请先输入要检查的句子",
+        "zh-TW": "請先輸入要檢查的句子",
+        "vi": "Hãy nhập câu cần kiểm tra trước",
+        "th": "พิมพ์ข้อความที่จะตรวจก่อนนะ",
+        "id": "Tulis dulu draf yang mau dicek",
+        "es": "Escribe primero el borrador",
+        "fr": "Écrivez d'abord le brouillon",
+        "de": "Schreibe zuerst den Entwurf",
+        "pt": "Escreva o rascunho primeiro"
+      }
+    }
+  },
+  "fallbackComments": {
+    "too_long": {
+      "values": {
+        "ko": "조금 길어서 부담을 줄 수 있어요. 핵심만 남기고 짧게 줄여 보세요.",
+        "en": "A bit long, which can feel heavy. Keep only the core and shorten it.",
+        "ja": "少し長くて負担に感じるかもしれません。要点だけ残して短くしてみましょう。",
+        "zh-CN": "有点长，可能让对方有负担。只留重点，再缩短一点吧。",
+        "zh-TW": "有點長，可能讓對方有負擔。只留重點，再縮短一點吧。",
+        "vi": "Hơi dài nên có thể gây cảm giác nặng. Chỉ giữ ý chính và rút ngắn lại nhé.",
+        "th": "ค่อนข้างยาวจนอาจรู้สึกหนักได้ ลองเก็บไว้แค่ใจความสำคัญแล้วย่อให้สั้นลง",
+        "id": "Agak panjang dan bisa terasa berat. Sisakan intinya saja lalu persingkat.",
+        "es": "Es algo largo y puede pesar. Quédate con lo esencial y acórtalo.",
+        "fr": "Un peu long, cela peut peser. Gardez l'essentiel et raccourcissez.",
+        "de": "Etwas lang, das kann belasten. Behalte nur das Wesentliche und kürze es.",
+        "pt": "Um pouco longo e pode pesar. Mantenha só o essencial e encurte."
+      }
+    },
+    "many_questions": {
+      "values": {
+        "ko": "물음표가 많으면 답장하기 벅차게 느껴질 수 있어요. 질문은 하나로 줄여 보세요.",
+        "en": "Too many question marks can feel like a lot to answer. Try keeping just one question.",
+        "ja": "疑問符が多いと返信が大変に感じられます。質問は一つに絞ってみましょう。",
+        "zh-CN": "问号太多会让对方觉得难回复。把问题减到一个试试。",
+        "zh-TW": "問號太多會讓對方覺得難回覆。把問題減到一個試試。",
+        "vi": "Nhiều dấu hỏi sẽ khiến người nhận thấy khó trả lời. Hãy thử chỉ giữ một câu hỏi.",
+        "th": "เครื่องหมายคำถามเยอะเกินไปอาจทำให้ตอบยาก ลองลดคำถามเหลือข้อเดียว",
+        "id": "Terlalu banyak tanda tanya bisa terasa merepotkan. Coba sisakan satu pertanyaan saja.",
+        "es": "Demasiados signos de interrogación agobian. Prueba con una sola pregunta.",
+        "fr": "Trop de points d'interrogation rendent la réponse difficile. Essayez de n'en garder qu'un.",
+        "de": "Zu viele Fragezeichen wirken anstrengend. Versuche es mit nur einer Frage.",
+        "pt": "Muitas interrogações cansam. Tente deixar só uma pergunta."
+      }
+    },
+    "pushy": {
+      "values": {
+        "ko": "재촉하는 듯한 표현이 있어요. 상대가 편할 때 답할 수 있게 여지를 남겨 주세요.",
+        "en": "Some wording may sound pushy. Leave room for them to reply when it suits them.",
+        "ja": "急かしているように聞こえる表現があります。相手が都合のいい時に返せる余白を残しましょう。",
+        "zh-CN": "有听起来像在催促的表达。给对方留出方便时再回复的空间吧。",
+        "zh-TW": "有聽起來像在催促的表達。給對方留出方便時再回覆的空間吧。",
+        "vi": "Có cách diễn đạt nghe như đang giục. Hãy để họ có chỗ trả lời khi thuận tiện.",
+        "th": "มีคำพูดที่ฟังดูเหมือนเร่งรัด ควรเว้นช่องให้ตอบตอนที่สะดวก",
+        "id": "Ada kata-kata yang terdengar mendesak. Beri ruang agar dia bisa membalas saat nyaman.",
+        "es": "Hay expresiones que suenan a presión. Déjale espacio para responder cuando le venga bien.",
+        "fr": "Certaines formules sonnent comme une pression. Laissez-lui la place de répondre quand cela l'arrange.",
+        "de": "Manches klingt wie Drängen. Lass Raum, damit die Person antworten kann, wann es passt.",
+        "pt": "Há expressões que soam como cobrança. Deixe espaço para responder quando for conveniente."
+      }
+    },
+    "stiff": {
+      "values": {
+        "ko": "어미가 다소 딱딱해요. '해요'체로 부드럽게 바꿔 보세요.",
+        "en": "The endings are a little stiff. Try a softer, friendlier tone.",
+        "ja": "語尾が少し硬いです。やわらかい言い方に変えてみましょう。",
+        "zh-CN": "句尾有点生硬。换成更柔和的语气试试。",
+        "zh-TW": "句尾有點生硬。換成更柔和的語氣試試。",
+        "vi": "Cách kết câu hơi cứng. Thử đổi sang giọng mềm mại hơn.",
+        "th": "คำลงท้ายค่อนข้างแข็ง ลองเปลี่ยนเป็นน้ำเสียงที่นุ่มนวลขึ้น",
+        "id": "Akhir kalimatnya agak kaku. Coba ganti dengan nada yang lebih lembut.",
+        "es": "Los finales son algo rígidos. Prueba un tono más suave.",
+        "fr": "Les terminaisons sont un peu rigides. Essayez un ton plus doux.",
+        "de": "Die Satzendungen sind etwas steif. Versuche einen weicheren Ton.",
+        "pt": "Os finais estão um pouco rígidos. Tente um tom mais suave."
+      }
+    },
+    "mixed_speech": {
+      "values": {
+        "ko": "존댓말과 반말이 섞여 있어요. 한 가지 말투로 맞춰 보세요.",
+        "en": "Formal and casual speech are mixed. Pick one style and stick to it.",
+        "ja": "敬語とタメ口が混ざっています。どちらかに統一しましょう。",
+        "zh-CN": "敬语和半语混在一起了。统一成一种语气吧。",
+        "zh-TW": "敬語和半語混在一起了。統一成一種語氣吧。",
+        "vi": "Đang lẫn cả cách nói lịch sự và thân mật. Hãy chọn một giọng điệu và thống nhất lại.",
+        "th": "ใช้ทั้งภาษาสุภาพและไม่สุภาพปนกัน ลองเลือกใช้แบบเดียวให้สม่ำเสมอ",
+        "id": "Bahasa formal dan santai tercampur. Pilih satu gaya dan konsistenlah.",
+        "es": "Se mezclan el trato formal y el informal. Elige un solo estilo.",
+        "fr": "Le vouvoiement et le tutoiement se mélangent. Choisissez un seul registre.",
+        "de": "Du- und Sie-Form sind gemischt. Bleib bei einer Anrede.",
+        "pt": "Mistura de tratamento formal e informal. Escolha um estilo só."
+      }
+    },
+    "no_hook": {
+      "values": {
+        "ko": "답하기 쉬운 여지가 적어요. 가벼운 질문이나 선택지를 하나 얹어 보세요.",
+        "en": "There's little to easily reply to. Add a light question or a simple choice.",
+        "ja": "返しやすい余白が少なめです。軽い質問や選択肢を一つ添えてみましょう。",
+        "zh-CN": "留给对方接话的余地较少。加一个轻松的问题或选项试试。",
+        "zh-TW": "留給對方接話的餘地較少。加一個輕鬆的問題或選項試試。",
+        "vi": "Còn ít chỗ để người nhận dễ trả lời. Thêm một câu hỏi nhẹ hoặc một lựa chọn nhé.",
+        "th": "ยังมีช่องให้ตอบน้อย ลองเพิ่มคำถามเบา ๆ หรือตัวเลือกสักข้อ",
+        "id": "Sedikit ruang untuk mudah dibalas. Tambahkan satu pertanyaan ringan atau pilihan.",
+        "es": "Hay poco para contestar con facilidad. Añade una pregunta ligera o una opción.",
+        "fr": "Il y a peu de prise pour répondre facilement. Ajoutez une question légère ou un choix.",
+        "de": "Es gibt wenig, worauf sich leicht antworten lässt. Ergänze eine leichte Frage oder eine Auswahl.",
+        "pt": "Há pouco espaço para uma resposta fácil. Acrescente uma pergunta leve ou uma opção."
+      }
+    },
+    "all_ok": {
+      "values": {
+        "ko": "부담 없이 읽히는 초안이에요. 그대로 보내도 괜찮아요.",
+        "en": "This draft reads comfortably. It's fine to send as is.",
+        "ja": "負担なく読める下書きです。このまま送っても大丈夫です。",
+        "zh-CN": "这份草稿读起来没有负担，直接发送也没问题。",
+        "zh-TW": "這份草稿讀起來沒有負擔，直接傳送也沒問題。",
+        "vi": "Bản nháp này đọc nhẹ nhàng. Gửi luôn cũng ổn.",
+        "th": "ร่างนี้อ่านแล้วไม่รู้สึกหนัก ส่งแบบนี้ได้เลย",
+        "id": "Draf ini enak dibaca. Aman dikirim apa adanya.",
+        "es": "Este borrador se lee sin presión. Se puede enviar tal cual.",
+        "fr": "Ce brouillon se lit sans poids. Envoyable tel quel.",
+        "de": "Dieser Entwurf liest sich angenehm. Kann so raus.",
+        "pt": "Este rascunho é leve de ler. Pode enviar assim."
+      }
+    }
+  }
+}

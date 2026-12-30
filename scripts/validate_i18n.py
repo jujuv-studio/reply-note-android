@@ -439,7 +439,9 @@ def main():
                 if len(v) != 5 or any(not str(x).strip() for x in v):
                     total_empty += 1
             elif isinstance(v, dict):
-                if len(v) not in (7, 8) or any(not str(x).strip() for x in v.values()):
+                # v2.4: relLabels 8개(opener 추가) · openerSituationLabels 6개(상황 6)
+                ok_sizes = (6,) if k == "openerSituationLabels" else (7, 8)
+                if len(v) not in ok_sizes or any(not str(x).strip() for x in v.values()):
                     total_empty += 1
         parsed[lang] = vals
         per_lang_counts[lang] = len(entries)
@@ -463,7 +465,10 @@ def main():
     ], "ko 5구간 라벨이 원본 reply_data.json과 동일", "ko 구간 라벨이 원본과 다름")
     check(all(len(parsed[l]["bandLabels"]) == 5 and len(parsed[l]["bandHints"]) == 5 and len(parsed[l]["bandAvoids"]) == 5 for l in LANGS), "모든 언어 5구간 라벨·해석·주의 5개씩", "구간 문구 개수 이상")
     check(all(len(parsed[l]["checklistLabels"]) == 8 for l in LANGS), "모든 언어 체크리스트 8항목 라벨", "체크리스트 라벨 누락")
-    check(all(len(parsed[l]["relLabels"]) == 7 for l in LANGS), "모든 언어 관계 라벨 7개", "관계 라벨 누락")
+    check(all(len(parsed[l]["relLabels"]) == 8 and "opener" in parsed[l]["relLabels"] for l in LANGS),
+          "모든 언어 관계 라벨 8개(opener 선톡·재연락 포함)", "관계 라벨 누락")
+    check(all(len(parsed[l]["openerSituationLabels"]) == 6 for l in LANGS),
+          "모든 언어 선톡 상황 라벨 6개", "선톡 상황 라벨 누락")
     check(supported == LANGS, f"Langs.SUPPORTED = 12개국어 코드 {LANGS}", f"Langs.SUPPORTED 불일치: {supported}")
     native_bad = [l for l in LANGS if f'"{l}" -> ' not in src]
     check(not native_bad, "Langs.nativeName 12개 언어 원어 이름 존재", f"nativeName 누락: {native_bad}")
